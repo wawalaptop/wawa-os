@@ -1,0 +1,173 @@
+/* ==========================================================================
+   Tema WAWA (GTK 3) — se carga ENCIMA del tema base de Raspberry Pi OS
+   (PiXtrix si existe; si no, Adwaita). Solo cambia colores, bordes y formas,
+   así que todo lo que el tema base resuelve (barra, menús, íconos) sigue igual.
+   Colores de marca: magenta #E7287B, verde #89BB60, amarillo #FCBD1D.
+   ========================================================================== */
+
+@define-color wawa_magenta #E7287B;
+@define-color wawa_magenta_oscuro #CE1073;
+@define-color wawa_verde #89BB60;
+@define-color wawa_verde_oscuro #4F7A2C;
+@define-color wawa_amarillo #FCBD1D;
+@define-color wawa_texto #2E2A27;
+@define-color wawa_linea #EFE7DA;
+@define-color wawa_seleccion #FDE3EE;
+@define-color wawa_fondo #FBF8F3;
+
+/* Colores con nombre que usan muchas aplicaciones */
+@define-color theme_selected_bg_color #E7287B;
+@define-color theme_selected_fg_color #FFFFFF;
+@define-color selected_bg_color #E7287B;
+@define-color selected_fg_color #FFFFFF;
+@define-color accent_color #E7287B;
+@define-color accent_bg_color #E7287B;
+@define-color theme_fg_color #2E2A27;
+@define-color theme_text_color #2E2A27;
+
+/* ---------- Botones ---------- */
+button {
+  border-radius: 12px;
+}
+button:checked,
+button:active {
+  background-image: none;
+  background-color: @wawa_seleccion;
+  border-color: @wawa_magenta;
+  color: @wawa_magenta_oscuro;
+}
+button.suggested-action,
+button.default {
+  background-image: none;
+  background-color: @wawa_magenta;
+  border-color: @wawa_magenta;
+  color: #FFFFFF;
+}
+button.suggested-action:hover { background-color: @wawa_magenta_oscuro; }
+button.destructive-action {
+  background-image: none;
+  background-color: @wawa_magenta_oscuro;
+  border-color: @wawa_magenta_oscuro;
+  color: #FFFFFF;
+}
+
+/* ---------- Campos de texto ---------- */
+entry {
+  border-radius: 12px;
+}
+entry:focus,
+entry:focus-within {
+  border-color: @wawa_magenta;
+  box-shadow: inset 0 0 0 1px @wawa_magenta;
+}
+entry selection,
+textview text selection,
+label selection {
+  background-color: @wawa_magenta;
+  color: #FFFFFF;
+}
+
+/* ---------- Selección en listas, íconos y árboles ---------- */
+.view:selected,
+iconview:selected,
+treeview.view:selected,
+row:selected,
+list row:selected,
+flowboxchild:selected {
+  background-image: none;
+  background-color: @wawa_seleccion;
+  color: @wawa_magenta_oscuro;
+}
+.view:selected:focus,
+treeview.view:selected:focus,
+row:selected:focus {
+  background-color: #F9C9DD;
+  color: @wawa_magenta_oscuro;
+}
+
+/* ---------- Interruptores, deslizadores y progreso ---------- */
+switch:checked {
+  background-image: none;
+  background-color: @wawa_verde;
+  border-color: @wawa_verde_oscuro;
+}
+switch:checked slider { border-color: @wawa_verde_oscuro; }
+check:checked, radio:checked, check:focus, radio:focus { outline-color: @wawa_magenta; }
+scale highlight,
+scale trough highlight {
+  background-image: none;
+  background-color: @wawa_magenta;
+  border-color: @wawa_magenta;
+}
+progressbar progress {
+  background-image: none;
+  background-color: @wawa_verde;
+  border-color: @wawa_verde_oscuro;
+  border-radius: 6px;
+}
+progressbar trough { border-radius: 6px; }
+levelbar block.filled { background-color: @wawa_verde; }
+
+/* ---------- Pestañas ---------- */
+notebook > header tab:checked {
+  color: @wawa_magenta_oscuro;
+  box-shadow: inset 0 -3px @wawa_magenta;
+}
+notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -3px @wawa_magenta; }
+notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 3px @wawa_magenta; }
+notebook > header.left > tabs > tab:checked { box-shadow: inset -3px 0 @wawa_magenta; }
+notebook > header.right > tabs > tab:checked { box-shadow: inset 3px 0 @wawa_magenta; }
+stackswitcher button:checked {
+  background-color: @wawa_seleccion;
+  color: @wawa_magenta_oscuro;
+}
+
+/* ---------- Menús ---------- */
+menu menuitem:hover,
+.menu menuitem:hover,
+.context-menu menuitem:hover,
+menubar > menuitem:hover {
+  background-image: none;
+  background-color: @wawa_seleccion;
+  color: @wawa_magenta_oscuro;
+}
+menu menuitem:hover label,
+.menu menuitem:hover label { color: @wawa_magenta_oscuro; }
+popover.menu modelbutton:hover {
+  background-color: @wawa_seleccion;
+  color: @wawa_magenta_oscuro;
+}
+
+/* ---------- Barras de desplazamiento ---------- */
+scrollbar slider {
+  border-radius: 8px;
+  background-color: #D9CFC2;
+}
+scrollbar slider:hover { background-color: #B9AFA4; }
+scrollbar slider:active { background-color: @wawa_magenta; }
+
+/* ---------- Casillas y opciones: solo el color (las marcas las dibuja el tema base) ---------- */
+check:checked,
+radio:checked {
+  background-color: @wawa_magenta;
+  border-color: @wawa_magenta;
+  color: #FFFFFF;
+}
+
+/* ---------- Barras de título dibujadas por la aplicación (GTK con CSD) ---------- */
+headerbar {
+  box-shadow: inset 0 3px @wawa_magenta;
+}
+
+/* ---------- Ayudas emergentes ---------- */
+tooltip,
+tooltip.background {
+  background-color: @wawa_texto;
+  color: #FFFFFF;
+  border-radius: 8px;
+}
+tooltip label { color: #FFFFFF; }
+
+/* ---------- Enlaces ---------- */
+*:link, button.link { color: @wawa_magenta_oscuro; }
+*:visited { color: #9E1660; }

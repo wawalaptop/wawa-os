@@ -3,6 +3,6 @@ Type=Application
 Name=Biblioteca WAWA
 Comment=Wikipedia y libros sin internet
 Exec=/usr/local/bin/wawa-biblioteca
-Icon=accessories-dictionary
+Icon=wawa-biblioteca
 Terminal=false
 Categories=Education;

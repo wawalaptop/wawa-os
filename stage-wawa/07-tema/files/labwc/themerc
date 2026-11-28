@@ -1,0 +1,35 @@
+# Tema WAWA para labwc (barras de título, bordes y menús de ventana)
+border.width: 2
+window.active.border.color: #E7287B
+window.inactive.border.color: #E4DDD2
+
+window.titlebar.padding.width: 10
+window.titlebar.padding.height: 6
+
+window.active.title.bg.color: #FFFFFF
+window.inactive.title.bg.color: #F7F2EA
+window.active.label.text.color: #2E2A27
+window.inactive.label.text.color: #A39A90
+window.label.text.justify: left
+
+window.button.width: 30
+window.button.height: 30
+window.button.spacing: 6
+window.button.hover.bg.color: #00000000
+window.active.button.unpressed.image.color: #2E2A27
+window.inactive.button.unpressed.image.color: #A39A90
+
+menu.border.width: 1
+menu.border.color: #EFE7DA
+menu.items.bg.color: #FFFFFF
+menu.items.text.color: #2E2A27
+menu.items.active.bg.color: #FDE3EE
+menu.items.active.text.color: #CE1073
+menu.separator.color: #EFE7DA
+menu.title.bg.color: #FFFFFF
+menu.title.text.color: #CE1073
+
+osd.bg.color: #FFFFFF
+osd.border.color: #E7287B
+osd.border.width: 2
+osd.label.text.color: #2E2A27

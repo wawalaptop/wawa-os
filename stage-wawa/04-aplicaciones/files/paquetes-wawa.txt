@@ -22,7 +22,7 @@ gcompris-qt
 tuxpaint
 tuxmath
 extremetuxracer
-gbrainy
+
 gnome-chess
 
 # --- Explorar el mundo (globo terráqueo con OpenStreetMap) ---
@@ -46,3 +46,7 @@ audacity
 # --- Componentes del inicio WAWA y el Wawabot ---
 gir1.2-gtklayershell-0.1
 xdg-user-dirs
+
+# Navegador Chromium (lo usan EDUCAT IA en línea y la Biblioteca)
+chromium
+chromium-l10n

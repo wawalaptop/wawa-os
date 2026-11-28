@@ -1,15 +1,61 @@
-# Arranque WAWA: fondo amarillo de marca, insignia al centro y mensaje.
+# Pantalla de arranque y apagado WAWA: fondo amarillo y barra de carga, sin textos.
+#  - Encendido: insignia WAWA y barra magenta que se llena según el avance del arranque.
+#  - Apagado o reinicio: Wawabot durmiendo y barra verde que va y viene
+#    (al apagar no hay forma de medir cuánto falta).
 Window.SetBackgroundTopColor(0.984, 0.737, 0.129);
 Window.SetBackgroundBottomColor(0.984, 0.737, 0.129);
 
-logo = Image("insignia.png");
-alto = Window.GetHeight() * 0.5;
-logo = logo.Scale(alto * logo.GetWidth() / logo.GetHeight(), alto);
-sprite = Sprite(logo);
-sprite.SetX(Window.GetWidth() / 2 - logo.GetWidth() / 2);
-sprite.SetY(Window.GetHeight() / 2 - logo.GetHeight() / 2 - Window.GetHeight() * 0.05);
+modo = Plymouth.GetMode();
+W = Window.GetWidth();
+H = Window.GetHeight();
+encendiendo = (modo == "boot" || modo == "updates" || modo == "system-upgrade");
 
-texto = Image.Text("Encendiendo tu WAWA...", 0.18, 0.16, 0.15);
-mensaje = Sprite(texto);
-mensaje.SetX(Window.GetWidth() / 2 - texto.GetWidth() / 2);
-mensaje.SetY(sprite.GetY() + logo.GetHeight() + Window.GetHeight() * 0.03);
+if (encendiendo) logo = Image("insignia.png");
+else logo = Image("wawabot-dormido.png");
+alto = H * 0.42;
+logo = logo.Scale(alto * logo.GetWidth() / logo.GetHeight(), alto);
+s_logo = Sprite(logo);
+s_logo.SetX(W / 2 - logo.GetWidth() / 2);
+s_logo.SetY(H / 2 - logo.GetHeight() / 2 - H * 0.06);
+
+ancho = Math.Int(W * 0.30);
+grueso = Math.Int(H * 0.014);
+if (grueso < 8) grueso = 8;
+bx = Math.Int(W / 2 - ancho / 2);
+by = Math.Int(s_logo.GetY() + logo.GetHeight() + H * 0.07);
+
+s_fondo = Sprite(Image("barra_fondo.png").Scale(ancho, grueso));
+s_fondo.SetPosition(bx, by, 1);
+
+if (encendiendo) relleno = Image("barra_magenta.png");
+else relleno = Image("barra_verde.png");
+
+s_barra = Sprite(relleno.Scale(grueso, grueso));
+s_barra.SetPosition(bx, by, 2);
+
+fun progreso_cb(duracion, progreso) {
+  if (encendiendo) {
+    w = Math.Int(ancho * progreso);
+    if (w < grueso) w = grueso;
+    if (w > ancho) w = ancho;
+    s_barra.SetImage(relleno.Scale(w, grueso));
+  }
+}
+Plymouth.SetBootProgressFunction(progreso_cb);
+
+tramo = Math.Int(ancho * 0.28);
+img_tramo = relleno.Scale(tramo, grueso);
+t = 0;
+fun refresco_cb() {
+  if (!encendiendo) {
+    t++;
+    f = (Math.Sin(t / 22) + 1) / 2;
+    s_barra.SetImage(img_tramo);
+    s_barra.SetX(bx + Math.Int((ancho - tramo) * f));
+  }
+}
+Plymouth.SetRefreshFunction(refresco_cb);
+
+# Los mensajes del sistema no se muestran: la barra es suficiente.
+fun mensaje_cb(texto) { }
+Plymouth.SetMessageFunction(mensaje_cb);

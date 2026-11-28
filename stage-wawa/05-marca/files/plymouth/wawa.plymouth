@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=WAWA
-Description=Pantalla de arranque de WAWA Laptop
+Description=Pantalla de arranque y apagado de WAWA Laptop
 ModuleName=script
 
 [script]
