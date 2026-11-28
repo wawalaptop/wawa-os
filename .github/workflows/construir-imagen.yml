@@ -1,0 +1,43 @@
+name: Construir imagen WAWA OS
+
+on:
+  workflow_dispatch:        # botón "Run workflow" en GitHub
+  push:
+    tags: ["v*"]            # o al crear una etiqueta, p. ej. v0.1.0
+
+jobs:
+  construir:
+    # Runner ARM64 nativo: sin emulación, mucho más rápido.
+    # Gratis en repos públicos; en repos privados tiene costo.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espacio en disco
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache || true
+          df -h /
+
+      - name: Contraseñas desde secretos del repositorio
+        env:
+          ROOT_PASS: ${{ secrets.ROOT_PASS }}
+          ESTUDIANTE_PASS: ${{ secrets.ESTUDIANTE_PASS }}
+        run: |
+          [ -n "$ROOT_PASS" ] || { echo "Falta el secreto ROOT_PASS (Settings > Secrets and variables > Actions)"; exit 1; }
+          printf 'export WAWA_ROOT_PASS=%q\n' "$ROOT_PASS" >> config
+          [ -z "$ESTUDIANTE_PASS" ] || printf 'FIRST_USER_PASS=%q\n' "$ESTUDIANTE_PASS" >> config
+
+      - name: Construir
+        run: bash ./construir.sh
+
+      - name: Publicar imagen
+        uses: actions/upload-artifact@v4
+        with:
+          name: wawa-os
+          path: |
+            salida/*.img.xz
+            salida/*.info
+            salida/*.log
+          retention-days: 7
+          compression-level: 0
