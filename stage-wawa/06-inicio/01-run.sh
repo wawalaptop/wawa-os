@@ -20,10 +20,12 @@ install -m 755 files/bin/* "${ROOTFS_DIR}/usr/local/bin/"
 install -m 644 files/desktop/wawa-inicio.desktop "${ROOTFS_DIR}/usr/share/applications/"
 install -m 644 files/desktop/wawa-ayuda.desktop "${ROOTFS_DIR}/usr/share/applications/"
 install -m 644 files/desktop/educat-ia.desktop "${ROOTFS_DIR}/usr/share/applications/"
+install -m 644 files/desktop/wawa-apagar.desktop "${ROOTFS_DIR}/usr/share/applications/"
 
 install -d -m 755 "${ROOTFS_DIR}/etc/xdg/autostart"
 rm -f "${ROOTFS_DIR}/etc/xdg/autostart/educat-ia.desktop"   # de la v0.2
-for n in sesion inicio wawabot; do
+rm -f "${ROOTFS_DIR}/etc/xdg/autostart/wawa-inicio.desktop"  # v0.3: ahora son tarjetas en el escritorio
+for n in sesion escritorio wawabot; do
   install -m 644 "files/desktop/autostart-wawa-${n}.desktop" "${ROOTFS_DIR}/etc/xdg/autostart/wawa-${n}.desktop"
 done
 

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Escritorio WAWA
+Comment=Tarjetas de actividades sobre el escritorio
+Exec=/usr/local/bin/wawa-escritorio
+NoDisplay=true
+Terminal=false

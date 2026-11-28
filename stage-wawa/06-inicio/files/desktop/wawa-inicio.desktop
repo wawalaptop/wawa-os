@@ -3,6 +3,6 @@ Type=Application
 Name=Inicio WAWA
 Comment=Pantalla de inicio con tus actividades
 Exec=/usr/local/bin/wawa-inicio
-Icon=/opt/wawa/app/assets/simbolo.png
+Icon=wawa-inicio
 Terminal=false
 Categories=Education;

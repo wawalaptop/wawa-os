@@ -91,6 +91,17 @@ expander title label { font-family: Arial, "Liberation Sans", sans-serif; font-w
 entry.buscador { font-size: 17px; min-height: 44px; border-radius: 16px; }
 
 .transparente { background-color: transparent; }
+
+/* Tarjetas sobre el escritorio */
+window.escritorio, window.escritorio > box { background-color: transparent; }
+window.escritorio .h1 { font-size: 34px; color: #2E2A27; }
+window.escritorio .sub { font-size: 16px; color: #5C524B; }
+window.escritorio button.tarjeta { border: 0; border-radius: 22px; padding: 14px 18px;
+  box-shadow: 0 6px 18px rgba(46, 42, 39, 0.12); }
+window.escritorio button.tarjeta:hover { box-shadow: 0 0 0 3px #E7287B; }
+window.escritorio button.tarjeta.destacado { background-color: #E7287B; }
+window.escritorio .titulo { font-size: 19px; }
+window.escritorio .titulo-grande { font-size: 26px; }
 """
 
 

@@ -136,7 +136,7 @@ class Ayuda(Gtk.Window):
         wc.clases(burbuja, "burbuja")
         burbuja.add(wc.etiqueta("¿En qué te ayudo hoy?", None, xalign=0.5))
         izq.pack_start(burbuja, False, False, 0)
-        izq.pack_start(wc.imagen("bot-laptop.png", ancho=230), False, False, 0)
+        izq.pack_start(wc.imagen("bot-pregunta.png", ancho=220), False, False, 0)
         caja.pack_start(izq, False, False, 0)
 
         der = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)

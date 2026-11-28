@@ -16,13 +16,17 @@ COLUMNAS = 3
 
 
 class Inicio(Gtk.ApplicationWindow):
-    def __init__(self, app):
+    def __init__(self, app, escritorio=False):
         super().__init__(application=app, title="Inicio WAWA")
         self.cfg = wc.cargar_json("inicio.json")
+        self.escritorio = escritorio
         self.set_decorated(False)
-        self.set_default_size(1280, 800)
-        self.maximize()
-        wc.clases(self, "wawa-fondo")
+        if escritorio:
+            self._preparar_capa_escritorio()
+        else:
+            self.set_default_size(1280, 800)
+            self.maximize()
+            wc.clases(self, "wawa-fondo")
 
         raiz = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         raiz.set_margin_start(40)
@@ -31,7 +35,13 @@ class Inicio(Gtk.ApplicationWindow):
         raiz.set_margin_bottom(24)
         self.add(raiz)
 
-        raiz.pack_start(self._cabecera(), False, False, 0)
+        if not escritorio:
+            raiz.pack_start(self._cabecera(), False, False, 0)
+        else:
+            raiz.set_margin_start(0)
+            raiz.set_margin_end(0)
+            raiz.set_margin_top(0)
+            raiz.set_margin_bottom(0)
 
         cuerpo = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=28)
         raiz.pack_start(cuerpo, True, True, 0)
@@ -47,17 +57,66 @@ class Inicio(Gtk.ApplicationWindow):
             self.pila.add_named(self._pagina_submenu(sub), "sub-" + clave)
         self.pila.add_named(self._pagina_apagar(), "apagar")
 
-        cuerpo.pack_start(self._columna_wawabot(), False, False, 0)
-
-        pie = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        self.btn_apagar = self._boton("Apagar", "oscuro", icono="apagar")
-        self.btn_apagar.connect("clicked", lambda *_: self.mostrar("apagar"))
-        pie.pack_end(self.btn_apagar, False, False, 0)
-        raiz.pack_start(pie, False, False, 0)
+        self.lbl_burbuja = None
+        self.btn_apagar = None
+        if not escritorio:
+            cuerpo.pack_start(self._columna_wawabot(), False, False, 0)
+            pie = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+            self.btn_apagar = self._boton("Apagar", "oscuro", icono="apagar")
+            self.btn_apagar.connect("clicked", lambda *_: self.mostrar("apagar"))
+            pie.pack_end(self.btn_apagar, False, False, 0)
+            raiz.pack_start(pie, False, False, 0)
+        else:
+            self.lbl_hora = Gtk.Label()
+            self.lbl_red = Gtk.Label()
 
         self.mostrar("inicio")
         GLib.timeout_add_seconds(20, self._actualizar_estado)
         self._actualizar_estado()
+
+    # ---------- modo escritorio: tarjetas dibujadas sobre el fondo, sin ventana ----------
+    def _preparar_capa_escritorio(self):
+        """Las tarjetas quedan en la capa del escritorio: detrás de las ventanas, sin barra
+        de título y sin aparecer en la barra de tareas (igual que el Wawabot)."""
+        self.set_app_paintable(True)
+        visual = self.get_screen().get_rgba_visual()
+        if visual is not None:
+            self.set_visual(visual)
+        self.connect("draw", self._dibujar_transparente)
+        wc.clases(self, "escritorio")
+        self.set_skip_taskbar_hint(True)
+        self.set_skip_pager_hint(True)
+        capa = False
+        try:
+            import gi
+            gi.require_version("GtkLayerShell", "0.1")
+            from gi.repository import GtkLayerShell
+            if GtkLayerShell.is_supported():
+                GtkLayerShell.init_for_window(self)
+                GtkLayerShell.set_layer(self, GtkLayerShell.Layer.BOTTOM)
+                GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
+                GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.LEFT, True)
+                GtkLayerShell.set_margin(self, GtkLayerShell.Edge.TOP, 28)
+                GtkLayerShell.set_margin(self, GtkLayerShell.Edge.LEFT, 56)
+                GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.ON_DEMAND)
+                GtkLayerShell.set_namespace(self, "wawa-escritorio")
+                capa = True
+        except (ValueError, ImportError):
+            pass
+        if not capa:  # X11 u otro compositor: ventana de tipo escritorio, siempre al fondo
+            from gi.repository import Gdk
+            self.set_type_hint(Gdk.WindowTypeHint.DESKTOP)
+            self.set_keep_below(True)
+            self.move(56, 72)
+        self.set_size_request(960, -1)
+
+    def _dibujar_transparente(self, _w, cr):
+        import cairo
+        cr.set_source_rgba(0, 0, 0, 0)
+        cr.set_operator(cairo.OPERATOR_SOURCE)
+        cr.paint()
+        cr.set_operator(cairo.OPERATOR_OVER)
+        return False
 
     # ---------- piezas ----------
     def _cabecera(self):
@@ -94,7 +153,7 @@ class Inicio(Gtk.ApplicationWindow):
 
     def _tarjeta(self, t):
         b = Gtk.Button()
-        b.set_size_request(-1, 140)
+        b.set_size_request(-1, 112 if self.escritorio else 140)
         wc.clases(b, "tarjeta")
         color = t.get("color", "verde")
         destacado = color == "destacado"
@@ -123,7 +182,8 @@ class Inicio(Gtk.ApplicationWindow):
         if t.get("submenu"):
             self.mostrar("sub-" + t["submenu"])
         elif t.get("accion") == "escritorio":
-            self.hide()
+            if not self.escritorio:
+                self.hide()
         elif t.get("cmd"):
             wc.lanzar(t["cmd"], self, t.get("titulo", "Esta actividad"))
 
@@ -138,15 +198,20 @@ class Inicio(Gtk.ApplicationWindow):
         caja = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         caja.pack_start(self._titulos(self.cfg.get("saludo", "¡Hola!"),
                                       self.cfg.get("subtitulo", "")), False, False, 0)
+        if self.escritorio:
+            caja.get_children()[0].set_margin_bottom(14)
         grilla = Gtk.Grid(column_spacing=16, row_spacing=16, column_homogeneous=True)
+        columnas = 4 if self.escritorio else COLUMNAS  # en el escritorio: 2 filas, deja libre al Wawabot
         fila = col = 0
         for t in self.cfg.get("tarjetas", []):
-            ancho = min(int(t.get("ancho", 1)), COLUMNAS)
-            if col + ancho > COLUMNAS:
+            if self.escritorio and t.get("accion") == "escritorio":
+                continue
+            ancho = min(int(t.get("ancho", 1)), columnas)
+            if col + ancho > columnas:
                 fila, col = fila + 1, 0
             grilla.attach(self._tarjeta(t), col, fila, ancho, 1)
             col += ancho
-            if col >= COLUMNAS:
+            if col >= columnas:
                 fila, col = fila + 1, 0
         caja.pack_start(grilla, False, False, 0)
         return caja
@@ -233,8 +298,10 @@ class Inicio(Gtk.ApplicationWindow):
         self.pila.set_visible_child_name(pagina)
         hijo = self.pila.get_visible_child()
         texto = getattr(hijo, "burbuja", None) or self.cfg.get("burbuja", "")
-        self.lbl_burbuja.set_text(texto)
-        self.btn_apagar.set_visible(pagina != "apagar")
+        if self.lbl_burbuja is not None:
+            self.lbl_burbuja.set_text(texto)
+        if self.btn_apagar is not None:
+            self.btn_apagar.set_visible(pagina != "apagar")
 
     def _actualizar_estado(self):
         self.lbl_hora.set_text(time.strftime("%H:%M"))
@@ -269,7 +336,28 @@ class AppInicio(Gtk.Application):
         self.ventana.present()
 
 
+class AppEscritorio(Gtk.Application):
+    """Tarjetas de Inicio WAWA sobre el escritorio (se abre al iniciar sesión)."""
+    def __init__(self):
+        super().__init__(application_id="pe.wawa.Escritorio", flags=Gio.ApplicationFlags.FLAGS_NONE)
+        self.ventana = None
+
+    def do_startup(self):
+        Gtk.Application.do_startup(self)
+        wc.aplicar_css()
+
+    def do_activate(self):
+        if self.ventana is None:
+            self.ventana = Inicio(self, escritorio=True)
+            self.ventana.connect("delete-event", lambda w, e: True)  # no se cierra
+        self.ventana.mostrar("inicio")
+        self.ventana.show_all()
+
+
 def main():
+    if "--escritorio" in sys.argv:
+        sys.argv.remove("--escritorio")
+        return AppEscritorio().run(sys.argv)
     app = AppInicio()
     return app.run(sys.argv)
 

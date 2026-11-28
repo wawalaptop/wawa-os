@@ -3,6 +3,6 @@ Type=Application
 Name=EDUCAT IA
 Comment=Tu tutor: pregúntale lo que quieras
 Exec=/usr/local/bin/wawa-educat-ia
-Icon=/usr/share/wawa/educat-ia.svg
+Icon=wawa-educat-ia
 Terminal=false
 Categories=Education;

@@ -14,3 +14,16 @@ if [ ! -f "$CFG/fondo-aplicado" ] && command -v pcmanfm >/dev/null; then
     fi
   done
 fi
+
+# Tema WAWA (v0.4): se asegura una sola vez por si algún asistente lo cambió en el primer inicio.
+if [ ! -f "$CFG/tema-0.4" ]; then
+  if command -v gsettings >/dev/null; then
+    gsettings set org.gnome.desktop.interface gtk-theme 'WAWA' 2>/dev/null
+    gsettings set org.gnome.desktop.interface icon-theme 'WAWA' 2>/dev/null
+  fi
+  if [ -f "$HOME/.config/labwc/rc.xml" ] && [ -f /opt/wawa/app/poner_tema_labwc.py ]; then
+    python3 /opt/wawa/app/poner_tema_labwc.py WAWA "$HOME/.config/labwc/rc.xml" >/dev/null 2>&1
+    command -v labwc >/dev/null && labwc --reconfigure 2>/dev/null
+  fi
+  touch "$CFG/tema-0.4"
+fi

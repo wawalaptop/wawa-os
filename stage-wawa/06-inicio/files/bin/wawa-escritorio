@@ -1,0 +1,3 @@
+#!/bin/sh
+# Tarjetas de Inicio WAWA sobre el escritorio (capa del fondo, sin ventana)
+exec python3 /opt/wawa/app/wawa_inicio.py --escritorio "$@"

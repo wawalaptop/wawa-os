@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Apagar
+Name[es]=Apagar
+Comment=Apagar o reiniciar la WAWA
+Exec=/usr/local/bin/wawa-apagar
+Icon=wawa-apagar
+Terminal=false
+Categories=System;
