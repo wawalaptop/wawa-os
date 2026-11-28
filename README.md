@@ -4,7 +4,23 @@ Sistema operativo de la laptop educativa solar **WAWA**, para Raspberry Pi 4 (4 
 
 Está basado en Raspberry Pi OS **Trixie** (Debian 13) de 64 bits y se construye con **pi-gen**, la misma herramienta que usa Raspberry Pi para sus imágenes oficiales. Es el sucesor del método de 2014 (Raspbian net-install de José Cerrejón): la imagen completa sale de una receta automática y reproducible.
 
-## Versión 0.3: qué trae
+## Versión 0.4.3: qué hay de nuevo
+
+| Cambio | Detalle |
+|---|---|
+| **Tema WAWA en todo el sistema** | Íconos propios (con la escalera del logo), ventanas con barra blanca, borde magenta y botones redondos de colores (amarillo minimizar, verde maximizar, magenta cerrar), y controles GTK con los colores de marca. El tema se monta encima del de Raspberry Pi OS, así que lo que no cambia sigue funcionando igual |
+| **Botón WAWA en la barra** | El menú de la barra muestra el logo WAWA en lugar de la frambuesa |
+| **Tarjetas en el escritorio** | Las actividades del Inicio WAWA ahora están dibujadas sobre el fondo, sin ventana ni barra de título, y quedan detrás de las ventanas. "Inicio WAWA" sigue en el menú como ventana completa |
+| **Íconos de programas nuevos** | Lo que WAWA no dibujó se toma de Papirus (GPL-3) y, si tampoco está, del propio programa |
+| **Apagar** | Diálogo propio "¿Terminaste por hoy?" en lugar de "Opciones de apagado" de Raspberry Pi |
+| **Pantalla de arranque y apagado** | Sin textos: al encender, insignia y barra magenta que se llena; al apagar o reiniciar, el Wawabot durmiendo y una barra verde que va y viene |
+| **Logo** | La insignia ya no tiene el cuadrado amarillo: solo el rombo blanco con el logo |
+| **Wawabot** | Nuevas ilustraciones: saludo, de lado, pensando (en preguntas frecuentes) y con la laptop |
+| **sudo** | `sudo` ahora funciona, pero pide la **contraseña de root**. El estudiante sigue sin poder instalar nada solo |
+| **Chromium** | Se instala siempre (lo usan EDUCAT IA en línea y la Biblioteca) |
+| **Español** | La categoría "Help" del menú ahora dice "Ayuda" |
+
+## Lo que trae (desde la v0.3)
 
 | Componente | Detalle |
 |---|---|
@@ -15,7 +31,7 @@ Está basado en Raspberry Pi OS **Trixie** (Debian 13) de 64 bits y se construye
 | **Wawabot** | Guía en la esquina del escritorio. Saluda la primera vez, ofrece el tutorial de 6 pasos y tiene preguntas frecuentes. No interrumpe |
 | **EDUCAT IA** | Modo `auto`: en laptops de menos de 6 GB funciona **en línea** (sin usar RAM). Con 6 GB o más usa internet si hay; si no, el modelo local (llama.cpp + Qwen2.5 1.5B), que **solo se carga al abrirla** y sale de la RAM tras 10 minutos sin uso |
 | Programar | VS Code (sin aceleración gráfica, sin telemetría), Scratch 3, Thonny |
-| Juegos didácticos | GCompris, Tux Paint, TuxMath, Tux Racer, gBrainy, Ajedrez |
+| Juegos didácticos | GCompris, Tux Paint, TuxMath, Tux Racer, Ajedrez (gBrainy salió de Debian 13) |
 | Explorar el mundo | Marble: globo terráqueo y mapas con OpenStreetMap |
 | Oficina | LibreOffice Writer, Calc e Impress en español |
 | Utilitarios | Captura de pantalla con dibujo (grim + swappy), grabador de pantalla (Botspot Screen Recorder), Audacity |
@@ -34,13 +50,14 @@ wawa-os/
 ├── .github/workflows/        # build automático en GitHub (runner ARM64)
 └── stage-wawa/               # la "capa WAWA" encima de Raspberry Pi OS
     ├── 00-sistema/           # identidad, wawa-estado, wawa-medir, wawa-proteger
-    ├── 01-usuarios/          # estudiante sin sudo, root, autologin, reglas polkit
+    ├── 01-usuarios/          # estudiante, root, autologin, reglas polkit
     ├── 02-educat-ia/         # llama.cpp + modelo + servicio bajo demanda
     ├── 03-biblioteca/        # Kiwix
     ├── 04-aplicaciones/      # programas (lista en files/paquetes-wawa.txt)
-    ├── 05-marca/             # fondos, fuentes, pantalla de arranque
-    └── 06-inicio/            # Inicio WAWA, Wawabot, ayuda, lanzador de EDUCAT IA
-        └── files/config/     # inicio.json, tutorial.json, preguntas.json
+    ├── 05-marca/             # fondos, fuentes, pantalla de arranque y apagado
+    ├── 06-inicio/            # tarjetas del escritorio, Inicio WAWA, Wawabot, apagar
+    │   └── files/config/     # inicio.json, tutorial.json, preguntas.json
+    └── 07-tema/              # tema WAWA: íconos, ventanas (labwc), controles (GTK), sudo
 ```
 
 Para desactivar una parte, crea un archivo vacío `SKIP` dentro de su carpeta.
@@ -57,6 +74,10 @@ Todo esto se edita como root en la laptop (o en el repositorio, antes de constru
 | Modo y servidor de EDUCAT IA | `/etc/wawa/educat-ia.env` (`IA_MODO`, `IA_URL`) |
 | Fondo por defecto | `/etc/wawa/fondo` (ruta a una imagen de `/usr/share/wawa/fondos/`) |
 | Desactivar el Wawabot | crear el archivo `/etc/wawa/sin-wawabot` |
+| Colores de las ventanas | `/usr/share/themes/WAWA/labwc/themerc` (y `~/.config/labwc/themerc-override` del estudiante) |
+| Colores de los controles | `/usr/share/themes/WAWA/gtk-3.0/gtk.css` |
+| Íconos | `/usr/share/icons/WAWA/` (se generan al construir; ver `stage-wawa/07-tema/files/iconos/`) |
+| Fuente del sistema | `URW Gothic 11` en `/etc/gtk-3.0/settings.ini` y `/etc/dconf/db/local.d/00-wawa` |
 
 ## Antes de construir
 
@@ -73,12 +94,13 @@ Todo esto se edita como root en la laptop (o en el repositorio, antes de constru
 
 1. **Raspberry Pi Imager** → *Raspberry Pi 4* → *Usar personalizada* → el `.img.xz` → la microSD. No apliques la personalización del sistema.
 2. El primer arranque expande la partición y tarda un poco más.
-3. Entra solo como `estudiante`, aparece el **Inicio WAWA** y, a los pocos segundos, el **Wawabot** saluda y ofrece el tutorial.
+3. Entra solo como `estudiante`: aparecen las **tarjetas WAWA sobre el escritorio** y, a los pocos segundos, el **Wawabot** saluda y ofrece el tutorial.
 
 ## Usuarios y permisos
 
 - **estudiante**: única cuenta de uso diario, sin permisos de administrador. Puede encender EDUCAT IA local y apagar la laptop.
-- **root**: solo personal de WAWA. *Agregar/Quitar software* y la configuración del sistema piden su contraseña. En terminal: `su -c 'apt install NOMBRE'`.
+- **root**: solo personal de WAWA. *Agregar/Quitar software* y la configuración del sistema piden su contraseña.
+- En la terminal, desde la v0.4.3: `sudo apt install NOMBRE` y escribir la **contraseña de root** (no la del estudiante). También sigue funcionando `su -c 'apt install NOMBRE'`.
 
 ## Operación en campo
 
@@ -92,23 +114,27 @@ su -c 'wawa-contenido /media/estudiante/USB/archivo.zim'
 
 Si `wawa-estado` avisa de **bajo voltaje**, el problema está en la alimentación solar (panel, batería, regulador o cable).
 
-## Qué revisar en la primera prueba de la v0.3
+## Qué revisar en la prueba de la v0.4.3
 
-Todavía no está probada en hardware. Las pantallas se probaron en una computadora de prueba, pero falta confirmar en la WAWA:
+La v0.3 se probó en hardware (arranque, Inicio, Wawabot, fondo y Plymouth funcionaron). En la v0.4.3 hay que confirmar:
 
-- que el **Inicio WAWA** y el **Wawabot** se abran solos al entrar (`/etc/xdg/autostart`);
-- que el Wawabot quede en la esquina, detrás de las ventanas (usa gtk-layer-shell);
-- que el **fondo Andes** se aplique en el primer inicio de sesión (`wawa-sesion` usa `pcmanfm --set-wallpaper`);
-- que aparezca la **pantalla de arranque amarilla** (Plymouth);
-- qué programas quedaron en `/etc/wawa/paquetes-faltantes.txt`;
-- el informe de `wawa-medir` en la de 4 GB y en la de 8 GB.
+- que la barra, las ventanas y los menús tomen el **tema WAWA** (si alguno sigue con el aspecto de Raspberry Pi, anotar cuál);
+- que el botón del menú muestre el **logo WAWA**;
+- que las **tarjetas** aparezcan sobre el fondo, detrás de las ventanas, sin tapar al Wawabot;
+- que el botón de apagar de la barra abra **"¿Terminaste por hoy?"**;
+- la **pantalla de apagado** con el Wawabot durmiendo;
+- `sudo apt install fastfetch` con la contraseña de root;
+- que **Chromium** aparezca en Internet;
+- qué programas quedaron en `/etc/wawa/paquetes-faltantes.txt`.
 
 ## Hoja de ruta
 
 - [ ] Wawabot con más estados (necesita sol, calor, sin internet) y animaciones, cuando estén las ilustraciones
 - [ ] Voz del Wawabot en español y quechua (audios grabados)
 - [ ] Ventana de chat de EDUCAT IA nativa (sin navegador)
-- [ ] Tema WAWA para bordes de ventana, barra y menú
+- [x] Tema WAWA para bordes de ventana, barra, controles e íconos (v0.4.3)
+- [ ] Menú WAWA propio con buscador y dos columnas (como en la maqueta)
+- [ ] Íconos de programas nuevos dentro de la baldosa WAWA, automático al instalar
 - [ ] Monitoreo de la batería solar según el regulador que usa la WAWA
 - [ ] Kolibri con contenidos curriculares
 - [ ] Actualizaciones offline por USB
