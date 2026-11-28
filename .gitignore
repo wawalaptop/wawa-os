@@ -1,0 +1,5 @@
+.build/
+salida/
+*.gguf
+*.gguf.part
+*.zim

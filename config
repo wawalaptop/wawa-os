@@ -1,0 +1,55 @@
+# =============================================================================
+#  WAWA OS - configuración de la imagen
+#  Este archivo lo lee pi-gen (bash). Las variables propias de WAWA llevan
+#  "export" porque los scripts de cada etapa corren como procesos hijos.
+# =============================================================================
+
+# --- Identidad de la imagen ---------------------------------------------------
+IMG_NAME="wawa-os"
+PI_GEN_RELEASE="WAWA OS"
+RELEASE="trixie"                 # Debian 13 / Raspberry Pi OS Trixie (64 bits)
+DEPLOY_COMPRESSION="xz"
+COMPRESSION_LEVEL=6
+
+# Etapas: base mínima -> Lite -> escritorio -> capa WAWA
+STAGE_LIST="stage0 stage1 stage2 stage3 stage-wawa"
+
+# --- Región: Perú ----------------------------------------------------------------
+TARGET_HOSTNAME="wawa"
+LOCALE_DEFAULT="es_PE.UTF-8"
+KEYBOARD_KEYMAP="latam"
+KEYBOARD_LAYOUT="Spanish (Latin American)"
+TIMEZONE_DEFAULT="America/Lima"
+WPA_COUNTRY="PE"
+
+# --- Usuarios ---------------------------------------------------------------------
+# Única cuenta de uso diario: estudiante (SIN permisos de administrador).
+# El mantenimiento lo hace el personal de WAWA con la cuenta root.
+FIRST_USER_NAME="estudiante"
+FIRST_USER_PASS="wawa"                 # contraseña del estudiante (bloqueo de pantalla)
+DISABLE_FIRST_BOOT_USER_RENAME=1       # sin asistente de primer arranque
+ENABLE_SSH=0                           # 1 solo para soporte técnico remoto
+
+export WAWA_AUTOLOGIN_ESTUDIANTE=1     # 1 = la laptop entra directo como estudiante
+# Contraseña de root, solo para el personal de WAWA. Se pide cuando el
+# estudiante quiere instalar un programa o cambiar algo del sistema.
+# En GitHub se reemplaza por el secreto ROOT_PASS.
+export WAWA_ROOT_PASS="CambiarEstaRoot2026"   # <-- CAMBIAR antes de construir
+
+# --- EDUCAT IA (asistente offline) ------------------------------------------------
+# Motor: llama.cpp (llama-server) compilado para el Cortex-A72 de la Pi 4.
+export WAWA_LLAMA_REPO="https://github.com/ggml-org/llama.cpp.git"
+export WAWA_LLAMA_REF="v1.1.0"
+export WAWA_LLAMA_ARCH="armv8-a"       # Pi 4 = ARMv8.0 (sin dotprod). Pi 5: armv8.2-a+dotprod
+
+# Modelo por defecto: Qwen2.5 1.5B Instruct Q4_K_M (~1,1 GB, Apache 2.0, buen español).
+# Si ya lo descargaste, colócalo en stage-wawa/02-educat-ia/files/modelos/ y no se
+# volverá a descargar.
+export WAWA_MODELO_ARCHIVO="qwen2.5-1.5b-instruct-q4_k_m.gguf"
+export WAWA_MODELO_URL="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+export WAWA_MODELO_SHA256=""           # opcional: si se indica, se verifica
+
+export WAWA_IA_PUERTO=8080
+export WAWA_IA_CONTEXTO=4096
+export WAWA_IA_HILOS=4
+export WAWA_IA_AUTOSTART=1             # abrir EDUCAT IA al iniciar sesión
