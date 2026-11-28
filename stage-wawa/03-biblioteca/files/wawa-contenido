@@ -1,0 +1,29 @@
+#!/bin/bash
+# Agrega contenido offline (.zim) a la biblioteca desde una memoria USB.
+# Solo root (personal de WAWA). Desde la sesión del estudiante:
+#   su -c 'wawa-contenido /media/estudiante/USB/wikipedia_es_all_mini.zim'
+#   wawa-contenido listar
+
+set -e
+BIB=/srv/wawa/biblioteca
+if [ "${1:-}" = "listar" ] || [ $# -eq 0 ]; then
+  ls -lh "$BIB"/*.zim 2>/dev/null || echo "La biblioteca está vacía."
+  exit 0
+fi
+[ "$(id -u)" -eq 0 ] || { echo "Solo root: su -c 'wawa-contenido ARCHIVO.zim'"; exit 1; }
+
+if grep -q " / overlay" /proc/mounts; then
+  echo "La protección de la microSD está activa: el contenido se perdería al reiniciar."
+  echo "Primero: su -c 'wawa-proteger off' y reiniciar"
+  exit 1
+fi
+
+for f in "$@"; do
+  case "$f" in *.zim) ;; *) echo "Omitido (no es .zim): $f"; continue ;; esac
+  echo "Copiando $(basename "$f")..."
+  cp --no-preserve=ownership "$f" "$BIB/"
+  chmod 644 "$BIB/$(basename "$f")"
+done
+sync
+systemctl restart wawa-biblioteca.service
+echo "Listo. Abre 'Biblioteca WAWA' desde el menú."

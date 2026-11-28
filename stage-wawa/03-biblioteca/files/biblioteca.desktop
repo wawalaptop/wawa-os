@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Biblioteca WAWA
+Comment=Wikipedia y libros sin internet
+Exec=sh -c 'chromium --app=http://127.0.0.1:8090 || chromium-browser --app=http://127.0.0.1:8090'
+Icon=accessories-dictionary
+Terminal=false
+Categories=Education;
