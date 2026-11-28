@@ -4,13 +4,31 @@ Sistema operativo de la laptop educativa solar **WAWA**, para Raspberry Pi 4 (4 
 
 Está basado en Raspberry Pi OS **Trixie** (Debian 13) de 64 bits y se construye con **pi-gen**, la misma herramienta que usa Raspberry Pi para sus imágenes oficiales. Es el sucesor del método de 2014 (Raspbian net-install de José Cerrejón): la imagen completa sale de una receta automática y reproducible.
 
+## Versión 0.5 (se aplica como parche sobre la 0.4.3)
+
+| Cambio | Detalle |
+|---|---|
+| **Bandeja de la barra** | Íconos WAWA para Wi-Fi, volumen, Bluetooth, micrófono, actualizaciones y expulsar USB |
+| **Inicio WAWA** | Sin tarjetas fijas en el escritorio (tapaban al Wawabot y a la papelera): al entrar se abre la ventana Inicio WAWA, y hay un botón **Inicio WAWA** como primer acceso directo de la barra |
+| **Menú** | El submenú abierto ya no se pinta todo de magenta |
+| **Explorador** | El árbol de carpetas usa las carpetas WAWA |
+
+Se aplica en una laptop con la 0.4.3, sin volver a grabar la microSD (necesita internet):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/wawalaptop/wawa-os/main/parches/v0.5.sh | sudo bash
+sudo reboot
+```
+
+Una imagen nueva construida desde este repositorio ya trae la 0.5.
+
 ## Versión 0.4.3: qué hay de nuevo
 
 | Cambio | Detalle |
 |---|---|
 | **Tema WAWA en todo el sistema** | Íconos propios (con la escalera del logo), ventanas con barra blanca, borde magenta y botones redondos de colores (amarillo minimizar, verde maximizar, magenta cerrar), y controles GTK con los colores de marca. El tema se monta encima del de Raspberry Pi OS, así que lo que no cambia sigue funcionando igual |
 | **Botón WAWA en la barra** | El menú de la barra muestra el logo WAWA en lugar de la frambuesa |
-| **Tarjetas en el escritorio** | Las actividades del Inicio WAWA ahora están dibujadas sobre el fondo, sin ventana ni barra de título, y quedan detrás de las ventanas. "Inicio WAWA" sigue en el menú como ventana completa |
+| **Tarjetas en el escritorio** | Las actividades del Inicio WAWA dibujadas sobre el fondo (en la 0.5 se volvió a la ventana Inicio WAWA; las tarjetas siguen disponibles con `wawa-escritorio`) |
 | **Íconos de programas nuevos** | Lo que WAWA no dibujó se toma de Papirus (GPL-3) y, si tampoco está, del propio programa |
 | **Apagar** | Diálogo propio "¿Terminaste por hoy?" en lugar de "Opciones de apagado" de Raspberry Pi |
 | **Pantalla de arranque y apagado** | Sin textos: al encender, insignia y barra magenta que se llena; al apagar o reiniciar, el Wawabot durmiendo y una barra verde que va y viene |
@@ -47,6 +65,7 @@ Si algún programa de la lista no existe en esta versión de Debian, la construc
 wawa-os/
 ├── config                    # TODO lo configurable: usuarios, región, EDUCAT IA
 ├── construir.sh              # descarga pi-gen (commit fijo) y construye
+├── parches/                  # actualizaciones que se aplican sin volver a grabar la microSD
 ├── .github/workflows/        # build automático en GitHub (runner ARM64)
 └── stage-wawa/               # la "capa WAWA" encima de Raspberry Pi OS
     ├── 00-sistema/           # identidad, wawa-estado, wawa-medir, wawa-proteger
