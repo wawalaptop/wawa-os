@@ -24,8 +24,10 @@ install -m 644 files/desktop/wawa-apagar.desktop "${ROOTFS_DIR}/usr/share/applic
 
 install -d -m 755 "${ROOTFS_DIR}/etc/xdg/autostart"
 rm -f "${ROOTFS_DIR}/etc/xdg/autostart/educat-ia.desktop"   # de la v0.2
-rm -f "${ROOTFS_DIR}/etc/xdg/autostart/wawa-inicio.desktop"  # v0.3: ahora son tarjetas en el escritorio
-for n in sesion escritorio wawabot; do
+# v0.5: al entrar se abre la ventana Inicio WAWA (las tarjetas fijas en el escritorio estorbaban).
+# wawa-escritorio sigue instalado por si se quiere volver a usar.
+rm -f "${ROOTFS_DIR}/etc/xdg/autostart/wawa-escritorio.desktop"
+for n in sesion inicio wawabot; do
   install -m 644 "files/desktop/autostart-wawa-${n}.desktop" "${ROOTFS_DIR}/etc/xdg/autostart/wawa-${n}.desktop"
 done
 

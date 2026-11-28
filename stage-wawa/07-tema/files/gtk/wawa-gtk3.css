@@ -131,8 +131,12 @@ menubar > menuitem:hover {
   background-color: @wawa_seleccion;
   color: @wawa_magenta_oscuro;
 }
-menu menuitem:hover label,
-.menu menuitem:hover label { color: @wawa_magenta_oscuro; }
+menu menuitem:hover > label,
+menu menuitem:hover > box > label,
+.menu menuitem:hover > label { color: @wawa_magenta_oscuro; }
+/* el submenú abierto no hereda el color de la categoría resaltada */
+menu menuitem:not(:hover) > label,
+menu menuitem:not(:hover) > box > label { color: @wawa_texto; }
 popover.menu modelbutton:hover {
   background-color: @wawa_seleccion;
   color: @wawa_magenta_oscuro;

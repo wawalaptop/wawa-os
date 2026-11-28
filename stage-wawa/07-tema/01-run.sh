@@ -107,6 +107,12 @@ on_chroot <<EOF
 chown -R ${EST_USER}:${EST_USER} /home/${EST_USER}/.config
 EOF
 
+# --- 5b. Botón "Inicio WAWA" en la barra, delante de los demás accesos directos ---
+install -m 755 files/barra-inicio.py "${ROOTFS_DIR}/opt/wawa/app/barra_inicio.py"
+on_chroot <<EOF
+python3 /opt/wawa/app/barra_inicio.py /etc/xdg/wf-panel-pi/wf-panel-pi.ini /home/${EST_USER}/.config/wf-panel-pi/wf-panel-pi.ini
+EOF
+
 # --- 6. Diálogo de apagado propio en lugar de "Opciones de apagado" de Raspberry Pi ---
 for viejo in /usr/bin/pishutdown /usr/bin/lxde-pi-shutdown-helper; do
   if [ -x "${ROOTFS_DIR}${viejo}" ] && ! [ -e "${ROOTFS_DIR}${viejo}.raspberrypi" ]; then
