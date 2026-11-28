@@ -1,0 +1,16 @@
+#!/bin/sh
+# Se ejecuta al iniciar sesión: prepara carpetas y aplica el fondo WAWA una sola vez.
+CFG="$HOME/.config/wawa"
+mkdir -p "$CFG" "$HOME/Mis trabajos"
+if [ ! -f "$CFG/fondo-aplicado" ] && command -v pcmanfm >/dev/null; then
+  fondo="/usr/share/wawa/fondos/andes.png"
+  [ -f /etc/wawa/fondo ] && fondo="$(cat /etc/wawa/fondo)"
+  # el escritorio tarda unos segundos en estar listo
+  for i in 1 2 3 4 5 6; do
+    sleep 3
+    if pcmanfm --set-wallpaper="$fondo" --wallpaper-mode=crop 2>/dev/null; then
+      touch "$CFG/fondo-aplicado"
+      break
+    fi
+  done
+fi

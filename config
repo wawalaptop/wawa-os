@@ -11,8 +11,13 @@ RELEASE="trixie"                 # Debian 13 / Raspberry Pi OS Trixie (64 bits)
 DEPLOY_COMPRESSION="xz"
 COMPRESSION_LEVEL=6
 
-# Etapas: base mínima -> Lite -> escritorio -> capa WAWA
-STAGE_LIST="stage0 stage1 stage2 stage3 stage-wawa"
+# Etapas: base mínima -> Lite -> escritorio -> Raspberry Pi OS completo (utilitarios) -> capa WAWA
+STAGE_LIST="stage0 stage1 stage2 stage3 stage4 stage-wawa"
+ENABLE_CLOUD_INIT=0                    # no se usa en las WAWA: arranque más rápido
+
+# Borrar copias intermedias durante la construcción (necesario en GitHub por espacio).
+# Para construir localmente con CONTINUE=1, cambiar a 0.
+export WAWA_LIBERAR_ESPACIO=1
 
 # --- Región: Perú ----------------------------------------------------------------
 TARGET_HOSTNAME="wawa"
@@ -36,20 +41,28 @@ export WAWA_AUTOLOGIN_ESTUDIANTE=1     # 1 = la laptop entra directo como estudi
 # En GitHub se reemplaza por el secreto ROOT_PASS.
 export WAWA_ROOT_PASS="CambiarEstaRoot2026"   # <-- CAMBIAR antes de construir
 
-# --- EDUCAT IA (asistente offline) ------------------------------------------------
-# Motor: llama.cpp (llama-server) compilado para el Cortex-A72 de la Pi 4.
+# --- EDUCAT IA ---------------------------------------------------------------------
+# Modo de funcionamiento (se puede cambiar después en /etc/wawa/educat-ia.env):
+#   auto     -> laptops con menos de 6 GB de RAM: solo en línea.
+#               6 GB o más: en línea si hay internet; si no, modelo local.
+#   en-linea -> siempre por internet (no usa RAM de la laptop)
+#   local    -> siempre con el modelo de la laptop (se carga al abrir EDUCAT IA)
+export WAWA_IA_MODO="auto"
+# Dirección web de EDUCAT IA en línea (pendiente de definir por el equipo WAWA)
+export WAWA_IA_URL=""
+
+# Modelo local (solo se carga en RAM si se usa el modo local).
 export WAWA_LLAMA_REPO="https://github.com/ggml-org/llama.cpp.git"
 export WAWA_LLAMA_REF="v1.1.0"
-export WAWA_LLAMA_ARCH="armv8-a"       # Pi 4 = ARMv8.0 (sin dotprod). Pi 5: armv8.2-a+dotprod
-
-# Modelo por defecto: Qwen2.5 1.5B Instruct Q4_K_M (~1,1 GB, Apache 2.0, buen español).
-# Si ya lo descargaste, colócalo en stage-wawa/02-educat-ia/files/modelos/ y no se
-# volverá a descargar.
+export WAWA_LLAMA_ARCH="armv8-a"       # Pi 4 = ARMv8.0. Pi 5: armv8.2-a+dotprod
 export WAWA_MODELO_ARCHIVO="qwen2.5-1.5b-instruct-q4_k_m.gguf"
 export WAWA_MODELO_URL="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
 export WAWA_MODELO_SHA256=""           # opcional: si se indica, se verifica
-
 export WAWA_IA_PUERTO=8080
 export WAWA_IA_CONTEXTO=4096
 export WAWA_IA_HILOS=4
-export WAWA_IA_AUTOSTART=1             # abrir EDUCAT IA al iniciar sesión
+export WAWA_IA_REPOSO=600              # segundos sin uso tras los cuales el modelo sale de la RAM
+
+# --- Grabador de pantalla (Botspot Screen Recorder, GPL-3.0) -------------------------
+export WAWA_BSR_REPO="https://github.com/Botspot/botspot-screen-recorder.git"
+export WAWA_BSR_COMMIT="d1dcf4627ae088d99ac063043b3a0920b579e72a"

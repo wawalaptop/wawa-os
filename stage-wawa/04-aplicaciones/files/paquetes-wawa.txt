@@ -1,0 +1,48 @@
+# Aplicaciones de WAWA OS.
+# Se instalan una por una: si alguna no existe en esta versión de Debian/Raspberry Pi OS,
+# la construcción NO se detiene; queda anotada en /etc/wawa/paquetes-faltantes.txt.
+# Una línea por paquete. Las líneas con # se ignoran.
+
+# --- Oficina ---
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-l10n-es
+libreoffice-help-es
+libreoffice-gtk3
+hunspell-es
+
+# --- Programar ---
+code
+scratch3
+thonny
+
+# --- Juegos didácticos ---
+gcompris-qt
+tuxpaint
+tuxmath
+extremetuxracer
+gbrainy
+gnome-chess
+
+# --- Explorar el mundo (globo terráqueo con OpenStreetMap) ---
+marble
+
+# --- Captura y grabación ---
+grim
+slurp
+swappy
+wf-recorder
+yad
+mpv
+ffmpeg
+wlr-randr
+v4l-utils
+pulseaudio-utils
+meson
+ninja-build
+audacity
+
+# --- Componentes del inicio WAWA y el Wawabot ---
+gir1.2-gtklayershell-0.1
+xdg-user-dirs

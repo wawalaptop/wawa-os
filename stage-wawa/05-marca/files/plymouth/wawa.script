@@ -1,0 +1,15 @@
+# Arranque WAWA: fondo amarillo de marca, insignia al centro y mensaje.
+Window.SetBackgroundTopColor(0.984, 0.737, 0.129);
+Window.SetBackgroundBottomColor(0.984, 0.737, 0.129);
+
+logo = Image("insignia.png");
+alto = Window.GetHeight() * 0.5;
+logo = logo.Scale(alto * logo.GetWidth() / logo.GetHeight(), alto);
+sprite = Sprite(logo);
+sprite.SetX(Window.GetWidth() / 2 - logo.GetWidth() / 2);
+sprite.SetY(Window.GetHeight() / 2 - logo.GetHeight() / 2 - Window.GetHeight() * 0.05);
+
+texto = Image.Text("Encendiendo tu WAWA...", 0.18, 0.16, 0.15);
+mensaje = Sprite(texto);
+mensaje.SetX(Window.GetWidth() / 2 - texto.GetWidth() / 2);
+mensaje.SetY(sprite.GetY() + logo.GetHeight() + Window.GetHeight() * 0.03);

@@ -1,0 +1,256 @@
+{
+ "saludo": "¡Hola! ¿Qué aprendemos hoy?",
+ "subtitulo": "Elige una actividad para empezar",
+ "burbuja": "Soy Wawabot. Si tienes una duda, pregúntale a EDUCAT IA.",
+ "tarjetas": [
+  {
+   "titulo": "EDUCAT IA",
+   "desc": "Tu tutor: pregúntale lo que quieras",
+   "icono": "chat",
+   "color": "destacado",
+   "ancho": 2,
+   "cmd": [
+    [
+     "wawa-educat-ia"
+    ]
+   ]
+  },
+  {
+   "titulo": "Biblioteca",
+   "desc": "Libros y Wikipedia sin internet",
+   "icono": "libro",
+   "color": "verde",
+   "cmd": [
+    [
+     "wawa-biblioteca"
+    ]
+   ]
+  },
+  {
+   "titulo": "Juegos",
+   "desc": "Aprende jugando",
+   "icono": "juegos",
+   "color": "magenta",
+   "submenu": "juegos"
+  },
+  {
+   "titulo": "Programar",
+   "desc": "Scratch, Python y VS Code",
+   "icono": "codigo",
+   "color": "verde",
+   "submenu": "programar"
+  },
+  {
+   "titulo": "Oficina",
+   "desc": "Escribir, calcular, presentar",
+   "icono": "lapiz",
+   "color": "magenta",
+   "submenu": "oficina"
+  },
+  {
+   "titulo": "Explorar el mundo",
+   "desc": "Mapas y globo terráqueo",
+   "icono": "globo",
+   "color": "verde",
+   "cmd": [
+    [
+     "marble"
+    ],
+    [
+     "marble-qt"
+    ]
+   ]
+  },
+  {
+   "titulo": "Mis trabajos",
+   "desc": "Todo lo que guardaste",
+   "icono": "carpeta",
+   "color": "magenta",
+   "cmd": [
+    [
+     "wawa-mis-trabajos"
+    ]
+   ]
+  },
+  {
+   "titulo": "Escritorio",
+   "desc": "Completo, para secundaria",
+   "icono": "escritorio",
+   "color": "amarillo",
+   "accion": "escritorio"
+  }
+ ],
+ "submenus": {
+  "juegos": {
+   "titulo": "Juegos",
+   "subtitulo": "Aprende jugando",
+   "burbuja": "¡Hora de jugar! Pero no olvides tus tareas.",
+   "apps": [
+    {
+     "titulo": "GCompris",
+     "desc": "Más de 100 actividades para aprender jugando.",
+     "etiqueta": "Primaria",
+     "icono": "cara",
+     "color": "magenta",
+     "cmd": [
+      [
+       "gcompris-qt"
+      ]
+     ]
+    },
+    {
+     "titulo": "Tux Paint",
+     "desc": "Dibuja y pinta con sellos, colores y efectos.",
+     "etiqueta": "Todos",
+     "icono": "lapiz",
+     "color": "verde",
+     "cmd": [
+      [
+       "tuxpaint"
+      ]
+     ]
+    },
+    {
+     "titulo": "TuxMath",
+     "desc": "Practica sumas, restas y más.",
+     "etiqueta": "Primaria",
+     "icono": "mas",
+     "color": "amarillo",
+     "cmd": [
+      [
+       "tuxmath"
+      ]
+     ]
+    },
+    {
+     "titulo": "Tux Racer",
+     "desc": "Desliza por la nieve recogiendo pescados.",
+     "etiqueta": "Todos",
+     "icono": "trineo",
+     "color": "verde",
+     "cmd": [
+      [
+       "etr"
+      ],
+      [
+       "extremetuxracer"
+      ]
+     ]
+    },
+    {
+     "titulo": "gBrainy",
+     "desc": "Acertijos de lógica, cálculo y memoria.",
+     "etiqueta": "Todos",
+     "icono": "foco",
+     "color": "magenta",
+     "cmd": [
+      [
+       "gbrainy"
+      ]
+     ]
+    },
+    {
+     "titulo": "Ajedrez",
+     "desc": "Juega contra la computadora o con un amigo.",
+     "etiqueta": "Todos",
+     "icono": "ajedrez",
+     "color": "amarillo",
+     "cmd": [
+      [
+       "gnome-chess"
+      ]
+     ]
+    }
+   ]
+  },
+  "programar": {
+   "titulo": "Programar",
+   "subtitulo": "Elige cómo quieres aprender",
+   "burbuja": "Empieza con Scratch. Cuando estés listo, pasa a Python.",
+   "apps": [
+    {
+     "titulo": "Scratch",
+     "desc": "Arma programas uniendo bloques: juegos, historias y animaciones.",
+     "etiqueta": "Primaria",
+     "icono": "bloques",
+     "color": "amarillo",
+     "cmd": [
+      [
+       "scratch3"
+      ]
+     ]
+    },
+    {
+     "titulo": "Thonny",
+     "desc": "Escribe tus primeros programas en Python, paso a paso.",
+     "etiqueta": "Desde 5.º grado",
+     "icono": "codigo",
+     "color": "verde",
+     "cmd": [
+      [
+       "thonny"
+      ]
+     ]
+    },
+    {
+     "titulo": "VS Code",
+     "desc": "El editor que usan los programadores.",
+     "etiqueta": "Secundaria",
+     "icono": "terminal",
+     "color": "magenta",
+     "cmd": [
+      [
+       "code"
+      ]
+     ]
+    }
+   ]
+  },
+  "oficina": {
+   "titulo": "Oficina",
+   "subtitulo": "Para tus tareas y exposiciones",
+   "burbuja": "Guarda tus trabajos en la carpeta Mis trabajos.",
+   "apps": [
+    {
+     "titulo": "Escribir",
+     "desc": "Cuentos, tareas y cartas.",
+     "etiqueta": "Writer",
+     "icono": "hoja",
+     "color": "magenta",
+     "cmd": [
+      [
+       "libreoffice",
+       "--writer"
+      ]
+     ]
+    },
+    {
+     "titulo": "Calcular",
+     "desc": "Tablas, cuentas y gráficos.",
+     "etiqueta": "Calc",
+     "icono": "tabla",
+     "color": "verde",
+     "cmd": [
+      [
+       "libreoffice",
+       "--calc"
+      ]
+     ]
+    },
+    {
+     "titulo": "Presentar",
+     "desc": "Diapositivas para exponer.",
+     "etiqueta": "Impress",
+     "icono": "pantalla",
+     "color": "amarillo",
+     "cmd": [
+      [
+       "libreoffice",
+       "--impress"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

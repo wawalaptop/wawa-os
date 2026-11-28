@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=EDUCAT IA
+Comment=Tu tutor: pregúntale lo que quieras
+Exec=/usr/local/bin/wawa-educat-ia
+Icon=/usr/share/wawa/educat-ia.svg
+Terminal=false
+Categories=Education;

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Inicio WAWA
+Exec=/usr/local/bin/wawa-inicio
+NoDisplay=true
+Terminal=false

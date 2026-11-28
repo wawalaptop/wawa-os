@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Wawabot
+Exec=/usr/local/bin/wawa-wawabot
+NoDisplay=true
+Terminal=false

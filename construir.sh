@@ -36,8 +36,8 @@ cp -a "${RAIZ}/stage-wawa" "${PIGEN_DIR}/stage-wawa"
 find "${PIGEN_DIR}/stage-wawa" -name '*.sh' -exec chmod +x {} +
 cp "${RAIZ}/config" "${PIGEN_DIR}/config"
 
-# No exportar la imagen Lite intermedia (stage2): solo la final de WAWA.
-touch "${PIGEN_DIR}/stage2/SKIP_IMAGES"
+# No exportar imágenes intermedias (Lite y escritorio estándar): solo la final de WAWA.
+touch "${PIGEN_DIR}/stage2/SKIP_IMAGES" "${PIGEN_DIR}/stage4/SKIP_IMAGES"
 
 cd "${PIGEN_DIR}"
 if [ "${SIN_DOCKER:-0}" = "1" ]; then

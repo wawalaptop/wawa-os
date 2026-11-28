@@ -1,0 +1,6 @@
+#!/bin/sh
+# Abre la carpeta "Mis trabajos" del estudiante (la crea si no existe).
+dir="$HOME/Mis trabajos"
+mkdir -p "$dir"
+if command -v pcmanfm >/dev/null; then exec pcmanfm "$dir"; fi
+exec xdg-open "$dir"

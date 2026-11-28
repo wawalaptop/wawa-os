@@ -1,0 +1,40 @@
+{
+ "preguntas": [
+  {
+   "p": "¿Cómo guardo mi tarea?",
+   "r": "En Escribir, toca el ícono del disquete o presiona Ctrl + S. Elige la carpeta Mis trabajos y ponle un nombre que recuerdes."
+  },
+  {
+   "p": "¿Por qué mi WAWA está lenta?",
+   "r": "Puede que le falte sol o que tenga calor. Cierra los programas que no estés usando y pon el panel solar al sol."
+  },
+  {
+   "p": "¿Cómo uso mi memoria USB?",
+   "r": "Conéctala a un puerto USB de la WAWA. Se abrirá una ventana con sus archivos; desde ahí puedes copiarlos a Mis trabajos."
+  },
+  {
+   "p": "¿Cómo le pregunto a EDUCAT IA?",
+   "r": "Toca EDUCAT IA en la pantalla de inicio y escribe tu duda como si hablaras con tu profe."
+  },
+  {
+   "p": "¿Puedo instalar un juego nuevo?",
+   "r": "Sí, pero con permiso. Pídele a tu profe o al equipo WAWA: ellos tienen la clave para instalarlo."
+  },
+  {
+   "p": "¿Cómo tomo una captura de pantalla?",
+   "r": "Abre Captura de pantalla desde el menú y elige la parte de la pantalla. Puedes dibujar flechas, escribir encima y guardarla en Mis trabajos."
+  },
+  {
+   "p": "¿Cómo grabo mi voz o mi pantalla?",
+   "r": "Para tu voz usa Audacity. Para grabar la pantalla, abre Grabador de pantalla desde el menú."
+  },
+  {
+   "p": "¿Dónde aprendo a programar?",
+   "r": "En la pantalla de inicio toca Programar. Empieza con Scratch y luego pasa a Thonny (Python)."
+  },
+  {
+   "p": "¿Cómo apago mi WAWA?",
+   "r": "Guarda tus trabajos y toca Apagar, abajo a la derecha en la pantalla de inicio."
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "pasos": [
+  {
+   "imagen": "bot-corazon-rombo.png",
+   "titulo": "¡Hola! Soy Wawabot",
+   "texto": "Te voy a enseñar a usar tu WAWA. Son 6 pasos cortitos.",
+   "consejo": "Puedes volver a ver este tutorial cuando quieras: haz doble clic en mí."
+  },
+  {
+   "imagen": "bot-laptop-rombo.png",
+   "titulo": "Tu pantalla de inicio",
+   "texto": "Cada botón grande abre una actividad: escribir, jugar, leer, programar o preguntar.",
+   "consejo": "Si estás en el escritorio completo, tócame y elige «Ir al inicio»."
+  },
+  {
+   "imagen": "bot-laptop-rombo.png",
+   "titulo": "Pregúntale a EDUCAT IA",
+   "texto": "Escribe tu duda como si hablaras con tu profe. EDUCAT IA te explica paso a paso.",
+   "consejo": "Ejemplo: ¿Por qué llueve en la selva?"
+  },
+  {
+   "imagen": "bot-corazon-rombo.png",
+   "titulo": "Guarda tus trabajos",
+   "texto": "Todo lo que hagas se guarda en la carpeta Mis trabajos. Así lo encuentras mañana.",
+   "consejo": "Antes de apagar, guarda siempre."
+  },
+  {
+   "imagen": "bot-laptop-rombo.png",
+   "titulo": "Cuida tu WAWA",
+   "texto": "Pon el panel solar donde le dé el sol para cargarla. Mantenla lejos del agua.",
+   "consejo": "Si la laptop se calienta, déjala descansar un ratito."
+  },
+  {
+   "imagen": "bot-corazon-rombo.png",
+   "titulo": "¡Listo!",
+   "texto": "Ya sabes usar tu WAWA. Si tienes una duda, haz doble clic en mí.",
+   "consejo": "Estaré en la esquina de tu escritorio."
+  }
+ ]
+}

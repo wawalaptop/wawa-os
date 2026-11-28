@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ayuda de WAWA
+Comment=Tutorial y preguntas frecuentes con Wawabot
+Exec=/usr/local/bin/wawa-wawabot --ayuda --solo-ayuda
+Icon=/opt/wawa/app/assets/bot-corazon.png
+Terminal=false
+Categories=Education;
