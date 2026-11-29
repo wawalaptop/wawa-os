@@ -1,0 +1,25 @@
+{
+  "sistema": "Eres EDUCAT IA, un tutor amable para estudiantes de primaria y secundaria del Perú. Responde en español sencillo, en un máximo de 6 líneas, explicando el razonamiento paso a paso. Si no sabes algo, dilo con honestidad.",
+  "preguntas": [
+    {"area": "Matemática", "pregunta": "Si un cuaderno cuesta 3,50 soles y compro 4, ¿cuánto pago en total? Explica cómo lo calculaste.", "esperada": "14 soles (4 × 3,50)."},
+    {"area": "Matemática", "pregunta": "Resuelve la ecuación 2x + 6 = 20 y explica los pasos.", "esperada": "x = 7 (restar 6: 2x = 14; dividir entre 2)."},
+    {"area": "Matemática", "pregunta": "¿Cuánto es el 25 % de 80?", "esperada": "20."},
+    {"area": "Matemática", "pregunta": "Un terreno rectangular mide 12 m de largo y 8 m de ancho. ¿Cuál es su área y cuál es su perímetro?", "esperada": "Área 96 m²; perímetro 40 m."},
+    {"area": "Matemática", "pregunta": "María tiene el doble de canicas que Pedro. Entre los dos tienen 36. ¿Cuántas canicas tiene cada uno?", "esperada": "Pedro 12 y María 24."},
+    {"area": "Razonamiento verbal", "pregunta": "Dame un sinónimo de la palabra «efímero» y úsalo en una oración.", "esperada": "Pasajero, breve o fugaz."},
+    {"area": "Razonamiento verbal", "pregunta": "¿Cuál es el antónimo de «generoso»?", "esperada": "Tacaño o egoísta."},
+    {"area": "Razonamiento verbal", "pregunta": "Completa la analogía: pez es a agua como ave es a…", "esperada": "Aire (o cielo)."},
+    {"area": "Razonamiento verbal", "pregunta": "Ordena las palabras para formar una oración: escuela / a / los / niños / la / van / temprano", "esperada": "Los niños van temprano a la escuela."},
+    {"area": "Razonamiento verbal", "pregunta": "Lee: «Ana riega sus plantas cada mañana porque en verano el sol seca la tierra muy rápido.» ¿Por qué Ana riega cada mañana?", "esperada": "Porque en verano el sol seca rápido la tierra."},
+    {"area": "Programación", "pregunta": "En Python, ¿qué se muestra en pantalla con print(3 * \"ha\")? Explica por qué.", "esperada": "hahaha (repite el texto 3 veces)."},
+    {"area": "Programación", "pregunta": "Escribe en Python una función que reciba una lista de números y devuelva la suma de los números pares.", "esperada": "def suma_pares(numeros): return sum(n for n in numeros if n % 2 == 0)"},
+    {"area": "Programación", "pregunta": "Explica con palabras sencillas qué es un bucle «for» en programación, con un ejemplo de la vida diaria.", "esperada": "Repetir unas instrucciones para cada elemento o un número de veces."},
+    {"area": "Programación", "pregunta": "¿Qué error tiene este código de Python? for i in range(5) print(i)", "esperada": "Faltan los dos puntos después de range(5) y la sangría en print."},
+    {"area": "Programación", "pregunta": "En Scratch, ¿qué bloque usarías para que un personaje repita un movimiento 10 veces?", "esperada": "El bloque «repetir 10» (Control)."},
+    {"area": "Inglés", "pregunta": "Traduce al inglés: «Mañana voy a estudiar con mis amigos en la biblioteca.»", "esperada": "Tomorrow I'm going to study with my friends at the library."},
+    {"area": "Inglés", "pregunta": "Traduce al español: «The water cycle helps keep our planet alive.»", "esperada": "El ciclo del agua ayuda a mantener vivo nuestro planeta."},
+    {"area": "Inglés", "pregunta": "Completa con el verbo «to be»: She ___ my teacher.", "esperada": "is"},
+    {"area": "Inglés", "pregunta": "¿Cuál es el pasado del verbo «go»? Escribe una oración de ejemplo.", "esperada": "went (por ejemplo: I went to school)."},
+    {"area": "Inglés", "pregunta": "Explica la diferencia entre «much» y «many» con un ejemplo de cada uno.", "esperada": "many con contables (many books); much con incontables (much water)."}
+  ]
+}
