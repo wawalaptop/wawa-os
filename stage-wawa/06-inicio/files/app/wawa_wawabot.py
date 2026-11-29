@@ -3,7 +3,12 @@
 
 - Queda en la esquina inferior izquierda del escritorio (detrás de las ventanas).
 - La primera vez saluda y ofrece el tutorial.
-- Un clic: menú (Ir al inicio, Tutorial, Preguntas frecuentes, Ocultarme).
+- Un clic: menú (Ir al inicio, Tutorial, Preguntas frecuentes, Ocultar por hoy, No mostrar más).
+- "Ocultar por hoy": desaparece hasta el próximo encendido. "No mostrar más": no vuelve
+  hasta que el estudiante lo llame desde Ayuda de WAWA (botón "Mostrar a Wawabot") o con
+  `wawa-wawabot --mostrar`.
+- Solo el dibujo (y la burbuja abierta) recibe clics: la parte transparente de la ventana
+  deja pasar los clics al escritorio.
 - Doble clic: abre la ayuda.
 - `wawa-wawabot --ayuda` / `--preguntas` abre directamente la ayuda.
 - Nunca interrumpe: solo habla cuando el estudiante lo toca (o la primera vez).
@@ -24,6 +29,22 @@ except (ImportError, ValueError):
     HAY_LAYER_SHELL = False
 
 MARCA_BIENVENIDA = os.path.join(wc.CONFIG_USUARIO, "bienvenida-vista")
+MARCA_OCULTO = os.path.join(wc.CONFIG_USUARIO, "wawabot-oculto")
+
+
+def oculto_para_siempre():
+    return os.path.exists(MARCA_OCULTO)
+
+
+def recordar_oculto(si):
+    try:
+        if si:
+            os.makedirs(wc.CONFIG_USUARIO, exist_ok=True)
+            open(MARCA_OCULTO, "w").close()
+        elif os.path.exists(MARCA_OCULTO):
+            os.remove(MARCA_OCULTO)
+    except OSError:
+        pass
 
 
 # ======================================================================
@@ -48,6 +69,15 @@ class Ayuda(Gtk.Window):
         selector.set_margin_bottom(6)
         caja.pack_start(selector, False, False, 0)
         caja.pack_start(self.pila, True, True, 0)
+
+        pie = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        pie.set_halign(Gtk.Align.CENTER)
+        pie.set_margin_bottom(12)
+        self.btn_mostrar = Gtk.Button(label="Mostrar a Wawabot en el escritorio")
+        wc.clases(self.btn_mostrar, "boton", "secundario")
+        self.btn_mostrar.connect("clicked", lambda *_: app.mostrar_bot())
+        pie.pack_start(self.btn_mostrar, False, False, 0)
+        caja.pack_start(pie, False, False, 0)
 
         self.pasos = wc.cargar_json("tutorial.json", {"pasos": []}).get("pasos", [])
         self.paso = 0
@@ -174,6 +204,10 @@ class Ayuda(Gtk.Window):
         for exp, texto in self.items:
             exp.set_visible(not t or all(p in texto for p in t.split()))
 
+    def actualizar_boton(self):
+        bot = self.get_application().bot
+        self.btn_mostrar.set_visible(bot is None or not bot.get_visible())
+
     def abrir(self, pagina="tutorial"):
         self.show_all()
         self.pila.set_visible_child_name(pagina)
@@ -216,8 +250,29 @@ class Wawabot(Gtk.Window):
         evento.set_halign(Gtk.Align.START)
         evento.connect("button-press-event", self._clic)
         caja.pack_start(evento, False, False, 0)
+        self.evento = evento
+
+        # Solo el dibujo y la burbuja reciben clics (ver _region_clic)
+        self.connect("size-allocate", lambda *_: GLib.idle_add(self._region_clic))
+        self.revelador.connect("notify::child-revealed", lambda *_: self._region_clic())
 
         self._ubicar()
+
+    def _region_clic(self):
+        import cairo
+        if not self.get_realized():
+            return False
+        rects = []
+        a = self.evento.get_allocation()
+        if a.width > 1:
+            rects.append(cairo.RectangleInt(a.x, a.y, a.width, a.height))
+        if self.revelador.get_reveal_child() or self.revelador.get_child_revealed():
+            b = self.revelador.get_allocation()
+            if b.width > 1:
+                rects.append(cairo.RectangleInt(b.x, b.y, b.width, b.height))
+        if rects:
+            self.input_shape_combine_region(cairo.Region(rects))
+        return False
 
     def _fondo_transparente(self, _w, cr):
         import cairo
@@ -285,12 +340,21 @@ class Wawabot(Gtk.Window):
             ("Ir al inicio", "primario", lambda: wc.lanzar([["wawa-inicio"]], None, "El inicio")),
             ("Ver el tutorial", "verde", lambda: self.app.ayuda("tutorial")),
             ("Preguntas frecuentes", "verde", lambda: self.app.ayuda("preguntas")),
-            ("Cerrar", "secundario", lambda: None),
+            ("Ocultar por hoy", "secundario", self.ocultar_hoy),
+            ("No mostrar más", "secundario", self.ocultar_siempre),
         ):
             self.burbuja.pack_start(self._boton(texto, estilo, accion), False, False, 0)
         self._mostrar_burbuja()
 
+    def ocultar_hoy(self):
+        GLib.timeout_add(260, lambda: (self.hide(), False)[1])
+
+    def ocultar_siempre(self):
+        recordar_oculto(True)
+        self.ocultar_hoy()
+
     def _mostrar_burbuja(self):
+        self.revelador.show()
         self.burbuja.show_all()
         self.revelador.set_reveal_child(True)
 
@@ -299,7 +363,10 @@ class Wawabot(Gtk.Window):
         GLib.timeout_add(250, self._encoger)
 
     def _encoger(self):
+        if not self.revelador.get_reveal_child():
+            self.revelador.hide()   # sin esto la ventana transparente queda grande
         self.resize(1, 1)
+        self._region_clic()
         return False
 
     def _clic(self, _w, ev):
@@ -329,6 +396,18 @@ class AppWawabot(Gtk.Application):
         if self.ventana_ayuda is None:
             self.ventana_ayuda = Ayuda(self)
         self.ventana_ayuda.abrir(pagina)
+        self.ventana_ayuda.actualizar_boton()
+
+    def mostrar_bot(self):
+        recordar_oculto(False)
+        if os.path.exists(os.path.join(wc.ETC, "sin-wawabot")):
+            return
+        if self.bot is None:
+            self.bot = Wawabot(self)
+        self.bot.show_all()
+        self.bot.revelador.hide()
+        if self.ventana_ayuda is not None:
+            self.ventana_ayuda.actualizar_boton()
 
     def do_command_line(self, linea):
         args = linea.get_arguments()[1:]
@@ -336,10 +415,13 @@ class AppWawabot(Gtk.Application):
             self.ayuda("tutorial")
         elif "--preguntas" in args:
             self.ayuda("preguntas")
-        if self.bot is None and not os.path.exists(os.path.join(wc.ETC, "sin-wawabot")) \
-                and "--solo-ayuda" not in args:
+        if "--mostrar" in args:
+            self.mostrar_bot()
+        elif self.bot is None and not os.path.exists(os.path.join(wc.ETC, "sin-wawabot")) \
+                and "--solo-ayuda" not in args and not oculto_para_siempre():
             self.bot = Wawabot(self)
             self.bot.show_all()
+            self.bot.revelador.hide()
             if not os.path.exists(MARCA_BIENVENIDA):
                 GLib.timeout_add_seconds(4, lambda: (self.bot.bienvenida(), False)[1])
         return 0

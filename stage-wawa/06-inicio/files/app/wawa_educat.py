@@ -2,10 +2,14 @@
 """Abre EDUCAT IA según el modo configurado en /etc/wawa/educat-ia.env.
 
   en-linea -> abre la web de EDUCAT IA (IA_URL). No usa RAM de la laptop.
-  local    -> enciende el modelo de la laptop (servicio educat-ia) y abre su chat.
-              El modelo sale de la RAM solo tras IA_REPOSO segundos sin uso.
-  auto     -> menos de 6 GB de RAM: en línea. 6 GB o más: en línea si hay internet,
-              si no, local.
+  local    -> abre EDUCAT IA sin conexión (chat educativo con Wikipedia, inglés y Wikipedia),
+              servida por /opt/wawa/educat/servidor.py en http://127.0.0.1:8093.
+              El modelo (servicio educat-ia) sale de la RAM tras IA_REPOSO segundos sin uso.
+
+Opciones: --local (abre la versión sin conexión aunque haya internet)
+          --pestana chat|ingles|wiki
+  auto     -> en línea si hay internet y IA_URL está configurada; si no, el modelo
+              local (necesita al menos RAM_MINIMA_LOCAL GB; la Pi de 4 GB entra).
 """
 import os
 import shutil
@@ -19,6 +23,26 @@ import wawa_comun as wc
 from gi.repository import GLib, Gtk
 
 ENV = os.path.join(wc.ETC, "educat-ia.env")
+# Una Pi de 4 GB informa ~3,7 GB. Qwen 3.5 0.8B usa ~950 MB, así que entra con holgura.
+RAM_MINIMA_LOCAL = 3.5
+EDUCAT_LOCAL = "http://127.0.0.1:8093"
+SERVIDOR = "/opt/wawa/educat/servidor.py"
+
+
+def servidor_local():
+    """Arranca el servidor de EDUCAT sin conexión si no está corriendo."""
+    if responde(EDUCAT_LOCAL + "/api/estado", timeout=1):
+        return True
+    log_dir = os.path.join(os.path.expanduser("~"), ".cache", "wawa")
+    os.makedirs(log_dir, exist_ok=True)
+    with open(os.path.join(log_dir, "educat.log"), "ab") as log:
+        subprocess.Popen([sys.executable, "-I", SERVIDOR], start_new_session=True,
+                         stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+    for _ in range(40):
+        time.sleep(0.25)
+        if responde(EDUCAT_LOCAL + "/api/estado", timeout=1):
+            return True
+    return False
 
 
 def leer_env():
@@ -101,12 +125,18 @@ def main():
     puerto = env.get("IA_PUERTO", "8080")
     local = f"http://127.0.0.1:{puerto}"
     modelo = env.get("IA_MODELO", "/opt/wawa/ia/modelos/modelo.gguf")
+    args = sys.argv[1:]
+    pestana = args[args.index("--pestana") + 1] if "--pestana" in args and args.index("--pestana") + 1 < len(args) else "chat"
+    if "--local" in args:
+        modo = "local"
 
     if modo == "auto":
-        if wc.ram_gb() < 6:
+        if url and responde(url):
             modo = "en-linea"
+        elif wc.ram_gb() >= RAM_MINIMA_LOCAL and os.path.exists(modelo):
+            modo = "local"
         else:
-            modo = "en-linea" if (url and responde(url)) else "local"
+            modo = "en-linea"   # muestra el aviso de conectarse
 
     if modo == "en-linea":
         if not url:
@@ -123,21 +153,21 @@ def main():
         abrir_ventana(url)
         return 0
 
-    # modo local
+    # modo local: EDUCAT IA sin conexión
     if not os.path.exists(modelo):
         wc.aviso(None, "EDUCAT IA local no está instalada",
                  "Esta laptop no tiene el modelo de IA. Pide ayuda al equipo WAWA.")
         return 1
-    if not responde(local + "/health", timeout=2):
-        subprocess.run(["systemctl", "start", "--no-ask-password", "educat-ia.service"],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        if not esperar_local(local + "/health"):
-            wc.aviso(None, "EDUCAT IA no pudo iniciar",
-                     "Pide ayuda a tu profe o al equipo WAWA (comando: wawa-estado).")
-            return 1
-    abrir_ventana(local)
+    # El modelo empieza a cargar mientras se abre la ventana (no se espera aquí).
+    if not responde(local + "/health", timeout=1):
+        subprocess.Popen(["systemctl", "start", "--no-ask-password", "educat-ia.service"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    if not servidor_local():
+        wc.aviso(None, "EDUCAT IA no pudo iniciar",
+                 "Pide ayuda a tu profe o al equipo WAWA (comando: wawa-estado).")
+        return 1
+    abrir_ventana(f"{EDUCAT_LOCAL}/?pestana={pestana}")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

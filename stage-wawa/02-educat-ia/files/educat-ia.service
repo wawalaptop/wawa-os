@@ -16,6 +16,7 @@ ExecStart=/opt/wawa/ia/bin/llama-server \
   --ctx-size ${IA_CONTEXTO} \
   --threads ${IA_HILOS} \
   --parallel 1 \
+  --chat-template-kwargs '{"enable_thinking":false}' \
   --sleep-idle-seconds ${IA_REPOSO} \
   --ui-config-file /etc/wawa/educat-ia-ui.json
 # Prioridad algo menor para que el escritorio siga fluido mientras la IA responde

@@ -20,6 +20,7 @@ install -m 755 files/bin/* "${ROOTFS_DIR}/usr/local/bin/"
 install -m 644 files/desktop/wawa-inicio.desktop "${ROOTFS_DIR}/usr/share/applications/"
 install -m 644 files/desktop/wawa-ayuda.desktop "${ROOTFS_DIR}/usr/share/applications/"
 install -m 644 files/desktop/educat-ia.desktop "${ROOTFS_DIR}/usr/share/applications/"
+install -m 644 files/desktop/educat-ia-local.desktop "${ROOTFS_DIR}/usr/share/applications/"
 install -m 644 files/desktop/wawa-apagar.desktop "${ROOTFS_DIR}/usr/share/applications/"
 
 install -d -m 755 "${ROOTFS_DIR}/etc/xdg/autostart"

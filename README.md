@@ -4,6 +4,25 @@ Sistema operativo de la laptop educativa solar **WAWA**, para Raspberry Pi 4 (4 
 
 Está basado en Raspberry Pi OS **Trixie** (Debian 13) de 64 bits y se construye con **pi-gen**, la misma herramienta que usa Raspberry Pi para sus imágenes oficiales. Es el sucesor del método de 2014 (Raspbian net-install de José Cerrejón): la imagen completa sale de una receta automática y reproducible.
 
+## v0.7 — EDUCAT IA sin conexión
+
+| Cambio | Detalle |
+|---|---|
+| **Modelo local** | Qwen 3.5 0.8B (ganó la prueba en la Pi de 4 GB: mismo acierto que Qwen 2.5 1.5B, 45 % más rápido, ~950 MB de RAM, carga en 5 s) |
+| **EDUCAT IA sin conexión** | Ventana con el diseño de NOVA y tres pestañas: **Chat educativo** (responde con la Wikipedia local y muestra la fuente; las cuentas las verifica una calculadora), **Inglés** (traductor, explicación de gramática, ejercicio y palabras guardadas) y **Wikipedia** (buscador y lector) |
+| **Con internet** | EDUCAT IA abre NOVA (`nova.iaeducat.com`). En el menú, *EDUCAT IA sin conexión* abre siempre la versión local |
+| **Conversaciones** | SQLite en `/var/lib/wawa/educat/educat.db`, con copia diaria. Cada mensaje se graba en la microSD al momento; no se pierde al reiniciar, ni con `wawa-proteger` activo (servicio `wawa-datos`) |
+| **Voz** | Piper sin internet (es_MX-ald y en_US-lessac, calidad media). Lee oración por oración y solo cuando terminó la respuesta, para que no se corte |
+| **Wikipedia** | `su -c 'wawa-contenido descargar mini'` (≈3 GB) o desde una USB |
+| **Wawabot** | "Ocultar por hoy" y "No mostrar más"; la parte transparente ya no tapa los clics. Se vuelve a mostrar desde *Ayuda de WAWA* |
+
+Para actualizar una laptop con la v0.5 (pide la contraseña de root; necesita internet, ~700 MB la primera vez):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/wawalaptop/wawa-os/main/parches/v0.7.sh | sudo bash
+sudo reboot
+```
+
 ## Versión 0.5 (se aplica como parche sobre la 0.4.3)
 
 | Cambio | Detalle |
@@ -47,7 +66,7 @@ Una imagen nueva construida desde este repositorio ya trae la 0.5.
 | Usuarios | Solo `estudiante` (entra automáticamente, **sin** permisos de administrador). `root` queda reservado al personal de WAWA |
 | **Inicio WAWA** | Pantalla de inicio nativa (GTK) con el diseño del manual de marca: EDUCAT IA, Biblioteca, Juegos, Programar, Oficina, Explorar el mundo, Mis trabajos y Escritorio completo |
 | **Wawabot** | Guía en la esquina del escritorio. Saluda la primera vez, ofrece el tutorial de 6 pasos y tiene preguntas frecuentes. No interrumpe |
-| **EDUCAT IA** | Modo `auto`: en laptops de menos de 6 GB funciona **en línea** (sin usar RAM). Con 6 GB o más usa internet si hay; si no, el modelo local (llama.cpp + Qwen2.5 1.5B), que **solo se carga al abrirla** y sale de la RAM tras 10 minutos sin uso |
+| **EDUCAT IA** | Modo `auto`: con internet abre NOVA; sin internet, EDUCAT IA sin conexión (llama.cpp + Qwen 3.5 0.8B desde la v0.7), cuyo modelo **solo se carga al usarla** y sale de la RAM tras 10 minutos sin uso |
 | Programar | VS Code (sin aceleración gráfica, sin telemetría), Scratch 3, Thonny |
 | Juegos didácticos | GCompris, Tux Paint, TuxMath, Tux Racer, Ajedrez (gBrainy salió de Debian 13) |
 | Explorar el mundo | Marble: globo terráqueo y mapas con OpenStreetMap |
@@ -70,8 +89,8 @@ wawa-os/
 └── stage-wawa/               # la "capa WAWA" encima de Raspberry Pi OS
     ├── 00-sistema/           # identidad, wawa-estado, wawa-medir, wawa-proteger
     ├── 01-usuarios/          # estudiante, root, autologin, reglas polkit
-    ├── 02-educat-ia/         # llama.cpp + modelo + servicio bajo demanda
-    ├── 03-biblioteca/        # Kiwix
+    ├── 02-educat-ia/         # llama.cpp + modelo, EDUCAT IA sin conexión, voz Piper, wawa-datos
+    ├── 03-biblioteca/        # Kiwix y wawa-contenido
     ├── 04-aplicaciones/      # programas (lista en files/paquetes-wawa.txt)
     ├── 05-marca/             # fondos, fuentes, pantalla de arranque y apagado
     ├── 06-inicio/            # tarjetas del escritorio, Inicio WAWA, Wawabot, apagar
@@ -91,6 +110,7 @@ Todo esto se edita como root en la laptop (o en el repositorio, antes de constru
 | Pasos del tutorial del Wawabot | `/etc/wawa/tutorial.json` |
 | Preguntas frecuentes | `/etc/wawa/preguntas.json` |
 | Modo y servidor de EDUCAT IA | `/etc/wawa/educat-ia.env` (`IA_MODO`, `IA_URL`) |
+| Instrucción del tutor y prompts sin conexión | `/opt/wawa/educat/servidor.py` (`SISTEMA_TUTOR`) |
 | Fondo por defecto | `/etc/wawa/fondo` (ruta a una imagen de `/usr/share/wawa/fondos/`) |
 | Desactivar el Wawabot | crear el archivo `/etc/wawa/sin-wawabot` |
 | Colores de las ventanas | `/usr/share/themes/WAWA/labwc/themerc` (y `~/.config/labwc/themerc-override` del estudiante) |
@@ -101,7 +121,7 @@ Todo esto se edita como root en la laptop (o en el repositorio, antes de constru
 ## Antes de construir
 
 1. Contraseñas: en GitHub, crea el secreto `ROOT_PASS` (y opcionalmente `ESTUDIANTE_PASS`). En una construcción local, cambia `WAWA_ROOT_PASS` en `config`.
-2. EDUCAT IA en línea: cuando tengan el servidor, pon su dirección en `WAWA_IA_URL` de `config`. Mientras esté vacía, en las laptops de 4 GB EDUCAT IA mostrará un aviso de que falta configurarla.
+2. EDUCAT IA en línea: `WAWA_IA_URL` en `config` (NOVA, `https://nova.iaeducat.com`). Si se deja vacía, EDUCAT IA usa siempre la versión sin conexión.
 
 ## Construir
 
@@ -128,7 +148,8 @@ wawa-estado                     # energía, temperatura, servicios, modo de EDUC
 wawa-medir                      # rendimiento: arranque, memoria, microSD (guarda informe)
 wawa-medir --ia                 # además, velocidad de EDUCAT IA local
 su -c 'wawa-proteger on'        # microSD en solo lectura: resiste apagones bruscos
-su -c 'wawa-contenido /media/estudiante/USB/archivo.zim'
+su -c 'wawa-contenido descargar mini'                      # Wikipedia en español desde internet
+su -c 'wawa-contenido /media/estudiante/USB/archivo.zim'  # o desde una USB
 ```
 
 Si `wawa-estado` avisa de **bajo voltaje**, el problema está en la alimentación solar (panel, batería, regulador o cable).
@@ -150,7 +171,9 @@ La v0.3 se probó en hardware (arranque, Inicio, Wawabot, fondo y Plymouth funci
 
 - [ ] Wawabot con más estados (necesita sol, calor, sin internet) y animaciones, cuando estén las ilustraciones
 - [ ] Voz del Wawabot en español y quechua (audios grabados)
-- [ ] Ventana de chat de EDUCAT IA nativa (sin navegador)
+- [x] EDUCAT IA sin conexión con calculadora y consulta a la Wikipedia (v0.7)
+- [ ] Perfiles por estudiante cuando varios comparten una WAWA
+- [ ] Subir a NOVA las conversaciones hechas sin internet
 - [x] Tema WAWA para bordes de ventana, barra, controles e íconos (v0.4.3)
 - [ ] Menú WAWA propio con buscador y dos columnas (como en la maqueta)
 - [ ] Íconos de programas nuevos dentro de la baldosa WAWA, automático al instalar

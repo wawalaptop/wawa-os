@@ -3,7 +3,7 @@
 
 install -d -m 755 "${ROOTFS_DIR}/etc/wawa"
 cat > "${ROOTFS_DIR}/etc/wawa/version" <<EOF
-WAWA_OS_VERSION=0.5
+WAWA_OS_VERSION=0.7
 WAWA_OS_FECHA=${IMG_DATE}
 WAWA_OS_BASE=Raspberry Pi OS ${RELEASE} arm64
 WAWA_OS_PIGEN=${GIT_HASH}

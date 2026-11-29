@@ -75,6 +75,37 @@ def limitacion():
     return "?"
 
 
+def mhz_cpu():
+    """Frecuencia actual de la CPU en MHz (1500/1800 normal; 600 = frenada)."""
+    try:
+        return int(open("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq").read()) // 1000
+    except (OSError, ValueError):
+        return 0
+
+
+def explicar_limitacion(valor):
+    """Traduce vcgencmd get_throttled a palabras. Devuelve (texto, es_grave)."""
+    try:
+        v = int(valor, 16)
+    except (TypeError, ValueError):
+        return "", False
+    if v == 0:
+        return "Energía y temperatura OK.", False
+    partes = []
+    if v & 0x1:
+        partes.append("BAJO VOLTAJE ahora: la fuente o el cable no dan suficiente corriente")
+    elif v & 0x10000:
+        partes.append("hubo bajo voltaje en algún momento")
+    if v & 0x4:
+        partes.append("la CPU está frenada")
+    if v & 0x8:
+        partes.append("está llegando al límite de temperatura")
+    elif v & 0x80000:
+        partes.append("llegó al límite de temperatura")
+    texto = "; ".join(partes) + "."
+    return texto[0].upper() + texto[1:], bool(v & 0xD)
+
+
 def pedir(url, datos=None, espera=600):
     req = urllib.request.Request(url, data=json.dumps(datos).encode() if datos is not None else None,
                                  headers={"Content-Type": "application/json"})
@@ -118,7 +149,7 @@ def probar(modelo, preguntas, sistema, args, log):
                         "Revisa servidor.log.")
         return res
     res["carga_s"] = round(carga, 1)
-    temps, velocidades, rss_max = [], [], rss_mb(proc.pid)
+    temps, velocidades, rss_max, relojes = [], [], rss_mb(proc.pid), []
     try:
         for i, p in enumerate(preguntas, 1):
             print(f"   {i:2d}/{len(preguntas)} {p['area']}: {p['pregunta'][:60]}…", flush=True)
@@ -140,6 +171,7 @@ def probar(modelo, preguntas, sistema, args, log):
             if vel:
                 velocidades.append(vel)
             temps.append(temperatura())
+            relojes.append(mhz_cpu())
             rss_max = max(rss_max, rss_mb(proc.pid))
             res["respuestas"].append({"texto": texto, "seg": round(seg, 1), "tokens": toks,
                                       "vel": round(vel, 1), "primer_token_s": round(primero, 1)})
@@ -154,6 +186,7 @@ def probar(modelo, preguntas, sistema, args, log):
         "seg_medio": round(sum(r["seg"] for r in res["respuestas"]) / max(1, len(res["respuestas"])), 1),
         "ram_modelo_mb": rss_max, "ram_libre_antes_mb": libre_antes,
         "temp_max": round(max(temps), 1) if temps else 0, "limitacion": limitacion(),
+        "mhz_min": min(relojes) if relojes else 0, "mhz_max": max(relojes) if relojes else 0,
     })
     return res
 
@@ -188,7 +221,8 @@ def informe(resultados, preguntas, info, destino):
                      f'<div class="dato">Tiempo medio por respuesta: <b>{r["seg_medio"]} s</b></div>'
                      f'<div class="dato">Memoria del modelo: <b>{r["ram_modelo_mb"]} MB</b> (libre antes: {r["ram_libre_antes_mb"]} MB)</div>'
                      f'<div class="dato">Archivo: {r["tamano_mb"]} MB · carga en {r.get("carga_s", 0)} s</div>'
-                     f'<div class="dato">Temperatura máx.: <b>{r["temp_max"]} °C</b> · limitación: {e(r["limitacion"])}</div>'
+                     f'<div class="dato">Temperatura máx.: <b>{r["temp_max"]} °C</b> · CPU: {(str(r.get("mhz_min")) + "–" + str(r.get("mhz_max")) + " MHz") if r.get("mhz_max") else "?"}</div>'
+                     f'<div class="dato{" error" if explicar_limitacion(r["limitacion"])[1] else ""}">{e(explicar_limitacion(r["limitacion"])[0] or "Limitación: " + r["limitacion"])}</div>'
                      f'<div class="total">Puntaje: <span id="total{j}">0</span> / {2 * len(preguntas)}</div></div>')
     cab = "".join(f"<th>{e(r['nombre'])}</th>" for r in resultados)
     filas = ""
@@ -209,9 +243,14 @@ def informe(resultados, preguntas, info, destino):
     js = ("function sumar(){var t={};document.querySelectorAll('select').forEach(function(s){"
           "t[s.dataset.m]=(t[s.dataset.m]||0)+parseInt(s.value)});"
           "for(var k in t){var el=document.getElementById('total'+k);if(el)el.textContent=t[k];}}")
+    alerta = ""
+    if any(explicar_limitacion(r.get("limitacion"))[1] for r in resultados if not r["error"]):
+        alerta = ('<div class="ayuda" style="background:#FDE3EE;color:#CE1073"><b>Ojo: la Pi tuvo bajo voltaje y/o la CPU '
+                  'frenada durante la prueba.</b> Las velocidades de este informe son más bajas que las reales. Usa la '
+                  'fuente oficial de 5,1 V y 3 A (o una equivalente) con un cable USB-C corto y grueso, y repite la prueba.</div>')
     doc = (f'<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Prueba de modelos locales · EDUCAT IA</title>'
            f'<style>{ESTILO}</style></head><body><header><h1>Prueba de modelos locales para EDUCAT IA</h1>'
-           f'<p>{e(info)}</p></header><main>'
+           f'<p>{e(info)}</p></header><main>{alerta}'
            '<div class="ayuda">Califica cada respuesta con el menú (Bien = 2, A medias = 1, Mal = 0). El puntaje de cada '
            'modelo se suma solo arriba. Para decidir, mira juntos: puntaje, velocidad (más de 5 t/s se siente fluido) '
            'y memoria (en la de 4 GB conviene que el modelo use menos de 1 200 MB).</div>'

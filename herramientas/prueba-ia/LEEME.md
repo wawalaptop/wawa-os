@@ -27,6 +27,16 @@ Luego la completa (20 preguntas, ~10–15 min por modelo):
 curl -fsSL https://raw.githubusercontent.com/wawalaptop/wawa-os/main/herramientas/prueba-ia/prueba-ia.sh | bash
 ```
 
+Para probar solo algunos modelos (por ejemplo, sin Gemma):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/wawalaptop/wawa-os/main/herramientas/prueba-ia/prueba-ia.sh | bash -s -- --solo qwen3.5,minicpm5,actual
+```
+(`actual` = el modelo que ya trae EDUCAT IA; se puede combinar con `--rapida`).
+
+- **Energía primero:** usa una fuente de 5,1 V / 3 A con cable USB-C corto, conectada directo a la Pi.
+  Si hay bajo voltaje, la Pi frena la CPU y las velocidades salen mucho más bajas. El kit lo
+  revisa al empezar y el informe lo marca en rojo, con la frecuencia de la CPU (1500–1800 MHz es lo normal).
 - Primera vez: ~2,5 GB de descarga. Después funciona sin internet.
 - Necesita al menos 4 GB libres en la microSD.
 - Puede quedar Kiwix (Wikipedia offline) encendido: el informe anota si estaba activo,

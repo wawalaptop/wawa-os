@@ -75,9 +75,56 @@ IA_REPOSO=${WAWA_IA_REPOSO:-600}
 EOF
 
 install -m 644 files/educat-ia.service "${ROOTFS_DIR}/etc/systemd/system/educat-ia.service"
+# Qwen 3.5 responde directo (sin "pensar" en voz alta). Si este llama.cpp no conoce
+# la opción, se quita para que el servicio no falle.
+on_chroot <<EOF
+if ! ${IA_DIR}/bin/llama-server --help 2>&1 | grep -- '--chat-template-kwargs' >/dev/null; then
+  sed -i '/--chat-template-kwargs/d' /etc/systemd/system/educat-ia.service
+fi
+EOF
 install -d -m 755 "${ROOTFS_DIR}/usr/share/wawa"
 install -m 644 files/educat-ia.svg "${ROOTFS_DIR}/usr/share/wawa/educat-ia.svg"
 
 on_chroot <<EOF
 systemctl disable educat-ia.service 2>/dev/null || true
 EOF
+
+# --- 4. EDUCAT IA sin conexión (v0.7): chat con Wikipedia, inglés y voz.
+#        Servidor local en Python (solo escucha en 127.0.0.1:8093).
+EDU="/opt/wawa/educat"
+rm -rf "${ROOTFS_DIR}${EDU}/web" "${ROOTFS_DIR}${EDU}/servidor.py"
+install -d -m 755 "${ROOTFS_DIR}${EDU}/web"
+install -m 644 files/educat/servidor.py "${ROOTFS_DIR}${EDU}/servidor.py"
+install -m 644 files/educat/web/index.html "${ROOTFS_DIR}${EDU}/web/index.html"
+on_chroot <<EOF
+set -e
+rm -rf ${EDU}/lib
+python3 -m pip install --quiet --no-cache-dir --break-system-packages --target ${EDU}/lib "${WAWA_LIBZIM:-libzim==4.1.0}"
+EOF
+
+# Datos de los estudiantes (SQLite) siempre en la microSD, incluso con wawa-proteger activo
+install -m 755 files/wawa-datos "${ROOTFS_DIR}/usr/local/sbin/wawa-datos"
+install -m 644 files/wawa-datos.service "${ROOTFS_DIR}/etc/systemd/system/wawa-datos.service"
+install -d -m 755 "${ROOTFS_DIR}/var/lib/wawa"
+on_chroot <<EOF
+install -d -m 750 -o ${FIRST_USER_NAME} -g ${FIRST_USER_NAME} /var/lib/wawa/educat
+systemctl enable wawa-datos.service
+EOF
+
+# Voz: Piper + una voz en español y otra en inglés (se descargan en el host, con caché)
+VOZ_CACHE="files/voz"
+mkdir -p "${VOZ_CACHE}"
+bajar() {  # url destino
+  [ -s "$2" ] && return 0
+  log "Descargando $(basename "$2")"
+  curl -fL --retry 5 --retry-delay 10 -o "$2.part" "$1" && mv "$2.part" "$2"
+}
+bajar "${WAWA_PIPER_URL}" "${VOZ_CACHE}/piper_linux_aarch64.tar.gz"
+bajar "${WAWA_VOZ_ES}" "${VOZ_CACHE}/$(basename "${WAWA_VOZ_ES}")"
+bajar "${WAWA_VOZ_ES}.json" "${VOZ_CACHE}/$(basename "${WAWA_VOZ_ES}").json"
+bajar "${WAWA_VOZ_EN}" "${VOZ_CACHE}/$(basename "${WAWA_VOZ_EN}")"
+bajar "${WAWA_VOZ_EN}.json" "${VOZ_CACHE}/$(basename "${WAWA_VOZ_EN}").json"
+rm -rf "${ROOTFS_DIR}/opt/wawa/voz"
+install -d -m 755 "${ROOTFS_DIR}/opt/wawa/voz/voces"
+tar -xzf "${VOZ_CACHE}/piper_linux_aarch64.tar.gz" -C "${ROOTFS_DIR}/opt/wawa/voz"
+install -m 644 "${VOZ_CACHE}"/*.onnx "${VOZ_CACHE}"/*.onnx.json "${ROOTFS_DIR}/opt/wawa/voz/voces/"
